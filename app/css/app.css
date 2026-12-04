@@ -1,0 +1,496 @@
+/* ==========================================================================
+   OVERLOAD / 过载 —— 设计系统
+   深色机壳包一块亮纸面。机壳是机器，屏幕是纸。
+   禁止出现黄/橙/米黄系颜色。
+   ========================================================================== */
+
+:root {
+  /* 机壳 */
+  --shell: #0e1418;
+  --shell-2: #151e24;
+  --shell-3: #1c272e;
+  --shell-line: #26343d;
+
+  /* 纸面 */
+  --paper: #f7f8f7;
+  --panel: #ffffff;
+
+  /* 墨色 */
+  --ink: #1b242b;
+  --ink-2: #5b6a74;
+  --ink-3: #8b98a1;
+  --line: #dfe6ea;
+
+  /* 信号色 */
+  --accent: #a8412f;     /* 暗朱：插入 / 错误 / 危险 / 交卷 */
+  --accent-2: #3f6f7a;   /* 黛青：进行中 / 正确 / 焦点 */
+  --ok: #2f6b52;
+
+  --font-sans: system-ui, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: var(--ink);
+  background: var(--shell);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* --------------------------------------------------------------------------
+   机壳
+   -------------------------------------------------------------------------- */
+
+.chassis {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--shell);
+  background-image:
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 24px);
+}
+
+/* 顶栏 */
+
+.toprail {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--shell-line);
+  background-color: var(--shell-2);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--paper);
+  text-decoration: none;
+  flex: 0 0 auto;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+
+.brand-mark i {
+  display: block;
+  width: 3px;
+  border-radius: 1px;
+  background: var(--accent-2);
+}
+
+.brand-mark i:nth-child(1) { height: 9px; }
+.brand-mark i:nth-child(2) { height: 16px; }
+.brand-mark i:nth-child(3) { height: 12px; }
+
+.brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.brand-sub {
+  padding-left: 9px;
+  border-left: 1px solid var(--shell-line);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+/* 导航：紧凑胶囊 */
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.nav-item {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #9aa9b3;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-item:hover {
+  color: var(--paper);
+  border-color: var(--shell-line);
+}
+
+.nav-item[aria-current="page"] {
+  border-color: var(--accent-2);
+  color: var(--paper);
+}
+
+.nav-item:focus-visible,
+.btn-import:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.btn-import {
+  flex: 0 0 auto;
+  padding: 5px 14px;
+  border: 1px solid var(--accent-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-import:hover {
+  background-color: rgba(63, 111, 122, 0.22);
+}
+
+.btn-import:active {
+  background-color: rgba(63, 111, 122, 0.34);
+}
+
+/* --------------------------------------------------------------------------
+   屏幕（纸面）
+   -------------------------------------------------------------------------- */
+
+.screen {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 880px;
+  margin: 20px auto 0;
+  padding: 40px;
+  background: var(--paper);
+  color: var(--ink);
+  border-top: 2px solid var(--accent-2);
+  outline: none;
+}
+
+.screen:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: -2px;
+}
+
+/* 页头 */
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+.page-meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   卡槽
+   -------------------------------------------------------------------------- */
+
+.slot-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 132px;
+  padding: 16px;
+  border: 1px dashed var(--ink-3);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.slot-main {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+
+.slot-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.slot-sub .mono {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--line);
+  color: var(--ink-2);
+}
+
+/* 有卡带时的占位卡 */
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.cart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.cart-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.cart-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.cart-foot {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+/* --------------------------------------------------------------------------
+   未接通模块占位
+   -------------------------------------------------------------------------- */
+
+.pending {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.pending-label {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.pending-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* --------------------------------------------------------------------------
+   底栏
+   -------------------------------------------------------------------------- */
+
+.footrail {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 24px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #7f8f99;
+}
+
+.led {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 7px rgba(63, 111, 122, 0.95);
+  animation: led-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes led-breathe {
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 1; }
+}
+
+.status {
+  color: #b3c0c9;
+  letter-spacing: 0.03em;
+}
+
+.hint {
+  margin-left: auto;
+  color: #6b7b85;
+}
+
+/* --------------------------------------------------------------------------
+   读盘遮罩 / 提示条
+   -------------------------------------------------------------------------- */
+
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(14, 20, 24, 0.82);
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 70;
+  max-width: calc(100vw - 32px);
+  padding: 9px 16px;
+  border: 1px solid var(--shell-line);
+  border-radius: 999px;
+  background: var(--shell-3);
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   窄屏
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .toprail {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 12px 18px 10px;
+  }
+
+  .brand {
+    order: 1;
+  }
+
+  .btn-import {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--shell-line);
+  }
+
+  .screen {
+    margin-top: 14px;
+    padding: 22px;
+  }
+
+  .page-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .page-meta {
+    white-space: normal;
+  }
+
+  .footrail {
+    padding: 9px 18px 12px;
+  }
+
+  .footrail .hint {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-sub {
+    display: none;
+  }
+
+  .footrail .hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led {
+    animation: none;
+    opacity: 0.9;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
