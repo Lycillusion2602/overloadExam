@@ -177,3 +177,86 @@ rail 在 0 卡带时不占 200：收成 44px 窄条，只显示竖排 `EMPTY`；
 | 8 | 无破图 | console 零报错，Network 零 404 |
 | 9 | 对比度 | 正文 ≥7:1，元信息 ≥4.5:1（算，不目测） |
 | 10 | 空白占比 | 1440 下 main 内容高度 ≥ 视口 55% |
+
+---
+
+# 9. 修订 v4.1 —— 去黄、修按钮（2026-12-05，M0c 首轮验收后）
+
+## 9.1 为什么"太黄"
+
+`#F7E1CB` 在色卡里是米白，铺满 1440 屏幕就是奶油黄。原因三条：
+1. 顶栏、rail、main、sheet、statusbar **全用同一个值**，没有任何明度差，整屏是一块黄纸；
+2. 唯一的"白"是三步面板 `#FCF3E8`，夹在黄底里反而像贴上去的白卡；
+3. 线条用暖褐 `rgba(36,27,20,.14)`，边缘也在发黄。
+
+结论：`#F7E1CB` **不再当满屏底色**，降级为"暖色块"（选中行、当前卡带）。底色提到近白。
+
+## 9.2 色板 v4.1（替换 §1 全表）
+
+```css
+--bg:        #FBF6EE;   /* 纸：几乎白，只剩一点暖。这是满屏底色 */
+--surface:   #FEFBF6;   /* 面板：比底亮半档，靠 1px 线区分，不靠阴影 */
+--surface-2: #F4EADA;   /* 次面：rail / sheet / statusbar */
+--warm:      #F7E1CB;   /* 你指定的米白，现在只用于：选中行底、当前卡带、步号底 */
+--ink:       #2A231C;   /* 墨 */
+--ink-2:     #73665A;   /* 次要文字（对比度 5.2:1） */
+--line:      rgba(42,35,28,.12);
+--accent:    #2E5F66;
+--alert:     #8C3A28;
+```
+
+对比度核对：`#2A231C` on `#FBF6EE` ≈ 13:1；`#73665A` on `#FBF6EE` ≈ 5.2:1；均达标。
+
+**分层规则**（这是这次改动的核心，比换色重要）：
+- main = `--bg`（最亮，纸）
+- rail / sheet / statusbar = `--surface-2`（明显深一档，形成"台面"与"侧板"）
+- 三步面板、详情卡 = `--surface`（比纸再亮半档）
+- 选中行 = `--warm`（整屏唯一一处奶油色，占比 <8%）
+
+三层明度差依次约 3%、4%，肉眼能分出边界，但不会"黄"。
+
+## 9.3 按钮修订（替换 §5.3）
+
+首轮的问题是：次按钮用 1px 墨色实边，在米白上像表格线；「交卷」横贯整列，读起来不像按钮。
+
+```css
+/* 主：每屏唯一实底 */
+.btn-primary {
+  background: #2E5F66; color: #FBF6EE;
+  height: 40px; padding: 0 24px; border-radius: 4px;
+  border: 1px solid #2E5F66;
+}
+.btn-primary:hover { background: #27545B; border-color: #27545B; }
+
+/* 次：柔边，不用墨色 */
+.btn-secondary {
+  background: transparent; color: #2A231C;
+  height: 40px; padding: 0 20px; border-radius: 4px;
+  border: 1px solid rgba(42,35,28,.22);
+}
+.btn-secondary:hover { background: #F4EADA; border-color: rgba(42,35,28,.32); }
+
+/* 链 */
+.btn-link { color: #73665A; text-decoration: underline; text-underline-offset: 3px; }
+```
+
+- 圆角从 2px 提到 **4px**（2px 在 40 高的按钮上太硬）。
+- hover 用固定色值，**不用 `filter: brightness()`**（在暖底上压暗会发浑）。
+- sheet 里的「交卷」是主按钮，**占满 sheet 宽度**，48 高，不许做成空心横条。
+- 顶栏「插卡」是次按钮，高 32，`padding: 0 16px`。
+
+## 9.4 两处结构修正
+
+1. **0 卡带时的 rail**：44px 窄条里竖排 `EMPTY` 很怪。改为：44px 宽、`--surface-2` 底、
+   居中一条 **1px 竖向虚线**（`repeating-linear-gradient` 4px 实 4px 空），不写任何字。
+2. **main 的垂直位置**：现在内容垂直居中，上下各 200px 空。改为顶部对齐，
+   上内边距 32px；内容不足时下方留白，不许居中。
+
+## 9.5 验收补充（加在 §8 之后）
+
+| # | 检查 | 判据 |
+| --- | --- | --- |
+| 11 | 三层明度差 | 截图取色：bg / surface-2 的 L 值差 ≥3，surface / bg 差 ≥1.5 |
+| 12 | 奶油色占比 | `#F7E1CB` 只出现在选中行、当前卡带、步号底，全屏像素占比 <8% |
+| 13 | 按钮观感 | 1440 截图里，实底按钮每屏 ≤1 个；次按钮边框不是墨色实边 |
+| 14 | 无 `filter` | `grep -n 'filter:' app/css/app.css` 只允许出现在禁用态 |
