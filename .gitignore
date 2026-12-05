@@ -6,3 +6,4 @@ desktop.ini
 docs/journal/shots/_profile/
 *_profile/
 SingletonCookie
+.env

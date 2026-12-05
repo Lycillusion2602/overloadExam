@@ -1,0 +1,78 @@
+{
+  "wrong": {
+    "hash": "#/wrong",
+    "title": "错题本 · OVERLOAD",
+    "h1": "错题本",
+    "meta": "未接通",
+    "head": {
+      "x": 737,
+      "y": 109,
+      "w": 642,
+      "h": 44
+    },
+    "box": {
+      "x": 737,
+      "y": 179,
+      "w": 642,
+      "h": 72
+    },
+    "screen": {
+      "x": 698,
+      "y": 74,
+      "w": 720,
+      "h": 845
+    },
+    "navCurrent": "/wrong",
+    "text": "该模块还未接通。",
+    "focus": "screen"
+  },
+  "exam": {
+    "hash": "#/exam/mcu-a",
+    "title": "考试 · OVERLOAD",
+    "h1": "考试",
+    "meta": "未接通",
+    "head": {
+      "x": 737,
+      "y": 109,
+      "w": 642,
+      "h": 44
+    },
+    "box": {
+      "x": 737,
+      "y": 179,
+      "w": 642,
+      "h": 72
+    },
+    "screen": {
+      "x": 698,
+      "y": 74,
+      "w": 720,
+      "h": 845
+    },
+    "navCurrent": null,
+    "text": "该模块还未接通。",
+    "focus": "screen"
+  },
+  "fallback": {
+    "hash": "#/shelf",
+    "title": "卡槽 · OVERLOAD",
+    "h1": "卡槽",
+    "meta": "0 张卡带 · 静止",
+    "head": {
+      "x": 737,
+      "y": 197,
+      "w": 642,
+      "h": 44
+    },
+    "box": null,
+    "screen": {
+      "x": 698,
+      "y": 74,
+      "w": 720,
+      "h": 845
+    },
+    "navCurrent": "/shelf",
+    "text": null,
+    "focus": "screen"
+  }
+}

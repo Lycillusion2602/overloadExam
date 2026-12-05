@@ -189,6 +189,15 @@ function renderHead(title) {
   return { head, meta };
 }
 
+/** 屏幕底部的状态条：左槽位状态，右机型号 */
+function renderFoot() {
+  const foot = node('footer', 'screen-foot');
+  const left = node('span', 'screen-foot-l', 'SLOT 01 · EMPTY');
+  const right = node('span', 'screen-foot-r', 'OL-51 · READY');
+  foot.append(left, right);
+  return { foot, left, right };
+}
+
 /* --------------------------------------------------------------------------
    视图
    -------------------------------------------------------------------------- */
@@ -200,9 +209,10 @@ export function shelfView(el) {
 
   const gauge = renderGauge();
   const { head, meta } = renderHead('卡槽');
+  const foot = renderFoot();
   const body = node('div', 'slot-body');
 
-  el.append(gauge.bar, head, body);
+  el.append(gauge.bar, head, body, foot.foot);
 
   db.all('cartridges')
     .then(async (records) => {
@@ -223,6 +233,9 @@ export function shelfView(el) {
       setGauge(gauge.nums.score, latestScore(attemptList));
 
       meta.textContent = `${list.length} 张卡带 · ${list.length === 0 ? '静止' : '待命'}`;
+      foot.left.textContent = list.length === 0
+        ? 'SLOT 01 · EMPTY'
+        : `SLOT 01 · ${String(list.length).padStart(2, '0')} LOADED`;
       renderRack(list);
       body.replaceChildren(list.length === 0 ? renderEmptySlot() : renderCards(list));
     })
@@ -230,6 +243,7 @@ export function shelfView(el) {
       if (!alive) return;
       console.error('[shelf] 读取卡带失败', err);
       meta.textContent = '读取失败';
+      foot.right.textContent = 'OL-51 · NO STORE';
       renderRack([]);
       body.replaceChildren(renderFailure(err));
     });

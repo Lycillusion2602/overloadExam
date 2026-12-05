@@ -1,0 +1,106 @@
+{
+  "styles": {
+    "screen": {
+      "border": "1px solid rgb(0, 0, 0)",
+      "radius": "2px",
+      "shadow": "rgba(255, 255, 255, 0.06) 0px 0px 0px 1px inset, rgba(11, 20, 26, 0.14) 0px 2px 18px 0px inset, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px",
+      "bg": "rgb(247, 248, 247)",
+      "maxW": "720px",
+      "height": 845
+    },
+    "screenBefore": {
+      "height": "2px",
+      "bg": "rgb(63, 111, 122)"
+    },
+    "toprail": {
+      "height": "52px",
+      "shadow": "rgba(0, 0, 0, 0.45) 0px -6px 12px 0px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px"
+    },
+    "rack": {
+      "w": 232,
+      "bg": "rgb(10, 15, 18)",
+      "borderRight": "1px rgb(38, 52, 61)"
+    },
+    "cart": {
+      "w": 168,
+      "h": 112,
+      "radius": "3px",
+      "bgImage": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(36, 51, 59) 55%, rgb(26, 38, 45) 100%)",
+      "anim": "cart-in 0.22s"
+    },
+    "cartBefore": {
+      "h": "51.5156px",
+      "bg": "linear-gradient(rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0))"
+    },
+    "cartAfter": {
+      "top": "9px",
+      "left": "14px",
+      "bg": "rgb(233, 236, 231)",
+      "shadow": "rgba(255, 255, 255, 0.75) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.18) 0px -1px 0px 0px inset, rgba(0, 0, 0, 0.4) 0px 1px 2px 0px"
+    },
+    "grip": {
+      "w": "18px",
+      "bg": "repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0px, rgba(0, 0, 0, 0.34) 2p"
+    },
+    "label": {
+      "nameFont": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans SC\", \"Hiragino Sans GB\", system-ui, sans-serif",
+      "nameSize": "13px",
+      "nameWeight": "600",
+      "volSize": "8.5px",
+      "volColor": "rgb(138, 36, 21)",
+      "volSpacing": "1.53px"
+    },
+    "gauge": {
+      "cols": "160.5px 160.5px 160.5px 160.5px",
+      "numFont": "\"Cascadia Code\", Consolas, ui-monospace, monospace",
+      "numSize": "26px",
+      "numWeight": "500",
+      "numVariant": "tabular-nums",
+      "numColor": "rgb(27, 36, 43)",
+      "numTransition": "color 0.18s",
+      "labelSize": "10px",
+      "labelSpacing": "2.2px"
+    },
+    "slot": {
+      "h": null,
+      "border": null,
+      "bg": null,
+      "shadow": null
+    },
+    "slotRails": null,
+    "arrow": null,
+    "foot": "SLOT 01 · 03 LOADEDOL-51 · READY",
+    "gaugeNums": [
+      "03",
+      "104",
+      "07",
+      "82"
+    ]
+  },
+  "reduced": {
+    "cartAnim": "none",
+    "cartAnimDur": "1e-05s",
+    "gaugeTransition": "1e-05s",
+    "ledAnim": "none"
+  },
+  "empty": {
+    "slotH": 132,
+    "slotBorderStyle": "none",
+    "slotBg": "linear-gradient(rgb(232, 236, 236) 0%, rgb(221, 227, 228) 100%)",
+    "slotShadow": "rgba(20, 32, 40, 0.18) 0px 3px 10px 0px inset, rgba(255, 255, 255, 0.8) 0px -1px 0px 0px inset",
+    "rails": "linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 88%), linear-gradient(90deg, rgba(20, 32, 40, 0.18), rgba(20, 32, 40, 0) 88%)",
+    "code": "NO CARTRIDGE",
+    "codeSize": "11px",
+    "codeSpacing": "3.08px",
+    "hint": "点右上角「插卡」放入一张 .cart.json",
+    "arrowBorder": "rgb(139, 152, 161)",
+    "nums": [
+      "00|rgb(139, 152, 161)",
+      "00|rgb(139, 152, 161)",
+      "00|rgb(139, 152, 161)",
+      "00|rgb(139, 152, 161)"
+    ],
+    "rackText": "空仓 · 0 张",
+    "foot": "SLOT 01 · EMPTYOL-51 · READY"
+  }
+}

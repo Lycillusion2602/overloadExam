@@ -1,0 +1,320 @@
+{
+  "desktopEmpty": {
+    "name": "1440-empty.png",
+    "ready": true,
+    "vw": 1440,
+    "vh": 980,
+    "docW": 1440,
+    "docH": 980,
+    "hscroll": false,
+    "screen": {
+      "x": 698,
+      "y": 74,
+      "w": 720,
+      "h": 844.8,
+      "bottom": 918.8
+    },
+    "screenBg": "rgb(247, 248, 247)",
+    "screenBorder": "1px",
+    "gauge": {
+      "x": 737,
+      "y": 109,
+      "w": 642,
+      "h": 65.9,
+      "bottom": 174.9
+    },
+    "gaugeCols": "160.5px 160.5px 160.5px 160.5px",
+    "rack": {
+      "x": 0,
+      "y": 52,
+      "w": 232,
+      "h": 888.8,
+      "bottom": 940.8
+    },
+    "rackBg": "rgb(10, 15, 18)",
+    "railScrollable": false,
+    "railScrollW": 199,
+    "railClientW": 199,
+    "slot": {
+      "x": 737,
+      "y": 266.7,
+      "w": 642,
+      "h": 132,
+      "bottom": 398.7
+    },
+    "cart": null,
+    "cartCount": 0,
+    "toprail": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 52,
+      "bottom": 52
+    },
+    "toprailLines": 1,
+    "nums": [
+      "00",
+      "00",
+      "00",
+      "00"
+    ],
+    "status": "存储就绪",
+    "title": "卡槽",
+    "meta": "0 张卡带 · 静止",
+    "screenChildren": 4,
+    "viewportRatio": 0.862
+  },
+  "desktopLoaded": {
+    "name": "1440-loaded.png",
+    "ready": true,
+    "vw": 1440,
+    "vh": 980,
+    "docW": 1440,
+    "docH": 980,
+    "hscroll": false,
+    "screen": {
+      "x": 698,
+      "y": 74,
+      "w": 720,
+      "h": 844.8,
+      "bottom": 918.8
+    },
+    "screenBg": "rgb(247, 248, 247)",
+    "screenBorder": "1px",
+    "gauge": {
+      "x": 737,
+      "y": 109,
+      "w": 642,
+      "h": 65.9,
+      "bottom": 174.9
+    },
+    "gaugeCols": "160.5px 160.5px 160.5px 160.5px",
+    "rack": {
+      "x": 0,
+      "y": 52,
+      "w": 232,
+      "h": 888.8,
+      "bottom": 940.8
+    },
+    "rackBg": "rgb(10, 15, 18)",
+    "railScrollable": false,
+    "railScrollW": 199,
+    "railClientW": 199,
+    "slot": null,
+    "cart": {
+      "x": 31.5,
+      "y": 95.3,
+      "w": 168,
+      "h": 112,
+      "bottom": 207.3
+    },
+    "cartCount": 6,
+    "toprail": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 52,
+      "bottom": 52
+    },
+    "toprailLines": 1,
+    "nums": [
+      "03",
+      "104",
+      "07",
+      "82"
+    ],
+    "status": "存储就绪",
+    "title": "卡槽",
+    "meta": "3 张卡带 · 待命",
+    "screenChildren": 4,
+    "viewportRatio": 0.862
+  },
+  "mobileLoaded": {
+    "name": "375-loaded.png",
+    "ready": true,
+    "vw": 375,
+    "vh": 812,
+    "docW": 375,
+    "docH": 812,
+    "hscroll": false,
+    "screen": {
+      "x": 10,
+      "y": 242.3,
+      "w": 355,
+      "h": 522.5,
+      "bottom": 764.8
+    },
+    "screenBg": "rgb(247, 248, 247)",
+    "screenBorder": "1px",
+    "gauge": {
+      "x": 29,
+      "y": 265.3,
+      "w": 317,
+      "h": 59.8,
+      "bottom": 325.1
+    },
+    "gaugeCols": "79.25px 79.25px 79.25px 79.25px",
+    "rack": {
+      "x": 0,
+      "y": 90,
+      "w": 375,
+      "h": 142.3,
+      "bottom": 232.3
+    },
+    "rackBg": "rgb(10, 15, 18)",
+    "railScrollable": true,
+    "railScrollW": 420,
+    "railClientW": 347,
+    "slot": null,
+    "cart": {
+      "x": 14,
+      "y": 122.3,
+      "w": 132,
+      "h": 88,
+      "bottom": 210.3
+    },
+    "cartCount": 6,
+    "toprail": {
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 90,
+      "bottom": 90
+    },
+    "toprailLines": 2,
+    "nums": [
+      "03",
+      "104",
+      "07",
+      "82"
+    ],
+    "status": "存储就绪",
+    "title": "卡槽",
+    "meta": "3 张卡带 · 待命",
+    "screenChildren": 4,
+    "viewportRatio": 0.643
+  },
+  "mobileEmpty": {
+    "name": "375-empty.png",
+    "ready": true,
+    "vw": 375,
+    "vh": 812,
+    "docW": 375,
+    "docH": 812,
+    "hscroll": false,
+    "screen": {
+      "x": 10,
+      "y": 172.3,
+      "w": 355,
+      "h": 592.5,
+      "bottom": 764.8
+    },
+    "screenBg": "rgb(247, 248, 247)",
+    "screenBorder": "1px",
+    "gauge": {
+      "x": 29,
+      "y": 195.3,
+      "w": 317,
+      "h": 59.8,
+      "bottom": 255.1
+    },
+    "gaugeCols": "79.25px 79.25px 79.25px 79.25px",
+    "rack": {
+      "x": 0,
+      "y": 90,
+      "w": 375,
+      "h": 72.3,
+      "bottom": 162.3
+    },
+    "rackBg": "rgb(10, 15, 18)",
+    "railScrollable": false,
+    "railScrollW": 347,
+    "railClientW": 347,
+    "slot": {
+      "x": 29,
+      "y": 368.9,
+      "w": 317,
+      "h": 120,
+      "bottom": 488.9
+    },
+    "cart": null,
+    "cartCount": 0,
+    "toprail": {
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 90,
+      "bottom": 90
+    },
+    "toprailLines": 2,
+    "nums": [
+      "00",
+      "00",
+      "00",
+      "00"
+    ],
+    "status": "存储就绪",
+    "title": "卡槽",
+    "meta": "0 张卡带 · 静止",
+    "screenChildren": 4,
+    "viewportRatio": 0.73
+  },
+  "storageBlocked": {
+    "vw": 1440,
+    "vh": 980,
+    "docW": 1440,
+    "docH": 980,
+    "hscroll": false,
+    "screen": {
+      "x": 698,
+      "y": 74,
+      "w": 720,
+      "h": 844.8,
+      "bottom": 918.8
+    },
+    "screenBg": "rgb(247, 248, 247)",
+    "screenBorder": "1px",
+    "gauge": {
+      "x": 737,
+      "y": 109,
+      "w": 642,
+      "h": 65.9,
+      "bottom": 174.9
+    },
+    "gaugeCols": "160.5px 160.5px 160.5px 160.5px",
+    "rack": {
+      "x": 0,
+      "y": 52,
+      "w": 232,
+      "h": 888.8,
+      "bottom": 940.8
+    },
+    "rackBg": "rgb(10, 15, 18)",
+    "railScrollable": false,
+    "railScrollW": 199,
+    "railClientW": 199,
+    "slot": null,
+    "cart": null,
+    "cartCount": 0,
+    "toprail": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 52,
+      "bottom": 52
+    },
+    "toprailLines": 1,
+    "nums": [
+      "00",
+      "00",
+      "00",
+      "00"
+    ],
+    "status": "存储不可用",
+    "title": "卡槽",
+    "meta": "读取失败",
+    "screenChildren": 4,
+    "viewportRatio": 0.862
+  },
+  "consoleErrors": []
+}
