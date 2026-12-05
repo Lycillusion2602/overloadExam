@@ -1,7 +1,8 @@
 /* ==========================================================================
-   OVERLOAD / 过载 —— 设计系统
-   深色机壳包一块亮纸面。机壳是机器，屏幕是纸。
-   禁止出现黄/橙/米黄系颜色。
+   OVERLOAD / 过载 —— 工业卡带机
+   深色机壳里嵌一块亮纸面屏幕；左边常驻卡仓，右边是显示器。
+   视觉依据：docs/design/ui-direction.md（数值照抄，不"优化"）
+   禁止：黄/橙/米黄、玻璃拟态、发光外阴影、圆角 >6px、emoji、背景图
    ========================================================================== */
 
 :root {
@@ -9,6 +10,7 @@
   --shell: #0e1418;
   --shell-2: #151e24;
   --shell-3: #1c272e;
+  --shell-4: #0a0f12;   /* 卡仓底 */
   --shell-line: #26343d;
 
   /* 纸面 */
@@ -25,6 +27,12 @@
   --accent: #a8412f;     /* 暗朱：插入 / 错误 / 危险 / 交卷 */
   --accent-2: #3f6f7a;   /* 黛青：进行中 / 正确 / 焦点 */
   --ok: #2f6b52;
+
+  /* 卡带 */
+  --cart-1: #35474f;     /* 壳亮面 */
+  --cart-2: #1a262d;     /* 壳暗面 */
+  --label: #e9ece7;      /* 贴纸冷白 */
+  --spine: #8a2415;      /* 贴纸上的朱红印字 */
 
   --font-sans: system-ui, "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --font-mono: "Cascadia Code", Consolas, ui-monospace, monospace;
@@ -75,15 +83,37 @@ body {
     repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 24px);
 }
 
-/* 顶栏 */
+/* 顶栏 52px，下方一道内阴影把"面板厚度"压出来 */
 
 .toprail {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 14px 24px;
+  height: 52px;
+  padding: 0 22px 0 34px;
   border-bottom: 1px solid var(--shell-line);
   background-color: var(--shell-2);
+  box-shadow:
+    inset 0 -6px 12px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* 左端一颗 5px 螺丝：径向渐变 + 一道斜槽 */
+
+.toprail::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background-image:
+    linear-gradient(45deg, transparent 42%, rgba(0, 0, 0, 0.6) 42% 58%, transparent 58%),
+    radial-gradient(circle at 35% 30%, #8496a1, #2a3841 68%, #0d151a);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
 }
 
 .brand {
@@ -135,7 +165,7 @@ body {
   color: var(--ink-3);
 }
 
-/* 导航：紧凑胶囊 */
+/* 导航：26px 高紧凑胶囊 */
 
 .nav {
   display: flex;
@@ -146,12 +176,14 @@ body {
 }
 
 .nav-item {
-  display: inline-block;
-  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1;
   color: #9aa9b3;
   text-decoration: none;
   transition: color 0.15s ease, border-color 0.15s ease;
@@ -174,42 +206,123 @@ body {
   outline-offset: 2px;
 }
 
+/* 主按钮：黛青实底，不发光不渐变 */
+
 .btn-import {
   flex: 0 0 auto;
-  padding: 5px 14px;
-  border: 1px solid var(--accent-2);
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 14px;
+  border: 1px solid #2f4049;
   border-radius: 999px;
-  background: transparent;
-  color: var(--paper);
+  background: #3f6f7a;
+  color: #f2f6f6;
   font-family: inherit;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.08s ease;
 }
 
 .btn-import:hover {
-  background-color: rgba(63, 111, 122, 0.22);
+  background: #477c88;
 }
 
 .btn-import:active {
-  background-color: rgba(63, 111, 122, 0.34);
+  background: #38626c;
+  transform: translateY(1px);
 }
 
 /* --------------------------------------------------------------------------
-   屏幕（纸面）
+   台面：左卡仓 + 右屏幕
    -------------------------------------------------------------------------- */
 
+.deck {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* 卡仓 */
+
+.rack {
+  flex: 0 0 232px;
+  width: 232px;
+  min-width: 0;
+  padding: 16px 16px 22px;
+  background: var(--shell-4);
+  border-right: 1px solid var(--shell-line);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.rack-label {
+  margin: 0 0 14px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+  color: #5d6e78;
+  text-transform: uppercase;
+}
+
+.rack-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.rack-empty {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  line-height: 1.9;
+  color: #4e5f69;
+}
+
+/* 屏幕所在的台面：靠右，不居中 */
+
+.stage {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 22px;
+}
+
 .screen {
+  position: relative;
   flex: 1 1 auto;
   width: 100%;
-  max-width: 880px;
-  margin: 20px auto 0;
-  padding: 40px;
+  max-width: 720px;
+  margin-left: auto;
+  padding: 34px 38px 40px;
   background: var(--paper);
   color: var(--ink);
-  border-top: 2px solid var(--accent-2);
+  border: 1px solid #000;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 2px 18px rgba(11, 20, 26, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.05);
   outline: none;
+}
+
+/* 顶部 2px 黛青细线：通电指示 */
+
+.screen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent-2);
+  pointer-events: none;
 }
 
 .screen:focus-visible {
@@ -217,7 +330,58 @@ body {
   outline-offset: -2px;
 }
 
-/* 页头 */
+/* --------------------------------------------------------------------------
+   仪表条
+   -------------------------------------------------------------------------- */
+
+.gauge {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.gauge-cell {
+  min-width: 0;
+  padding: 0 16px;
+}
+
+.gauge-cell:first-child {
+  padding-left: 0;
+}
+
+.gauge-cell + .gauge-cell {
+  border-left: 1px solid var(--line);
+}
+
+.gauge-num {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  color: var(--ink);
+  transition: color 180ms ease;
+}
+
+.gauge-num.is-zero {
+  color: var(--ink-3);
+}
+
+.gauge-label {
+  margin: 6px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* --------------------------------------------------------------------------
+   页头
+   -------------------------------------------------------------------------- */
 
 .page-head {
   display: flex;
@@ -226,7 +390,7 @@ body {
   gap: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 
 .page-title {
@@ -247,83 +411,241 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   卡槽
+   卡带（纯 CSS，168×112）
    -------------------------------------------------------------------------- */
 
-.slot-empty {
+.cart {
+  --cart-w: 168px;
+  --cart-h: 112px;
+  --cart-pad-y: 9px;
+  --cart-pad-x: 14px;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--cart-w);
+  height: var(--cart-h);
+  border-radius: 3px;
+  background: linear-gradient(150deg, #35474f 0%, #24333b 55%, #1a262d 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.55);
+  animation: cart-in 220ms ease-out both;
+}
+
+/* 受光层：上半 46% */
+
+.cart::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 46%;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.16), transparent);
+  pointer-events: none;
+}
+
+/* 贴纸：凹进壳里的冷白标签 */
+
+.cart::after {
+  content: "";
+  position: absolute;
+  inset: var(--cart-pad-y) var(--cart-pad-x);
+  border-radius: 1px;
+  background: #e9ece7;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 右侧 18px 握把纹：竖条，压在贴纸底下 */
+
+.cart-grip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.28) 0 2px,
+    transparent 2px 5px
+  );
+  z-index: 0;
+}
+
+/* 贴纸上的三行字 */
+
+.cart-label {
+  position: absolute;
+  inset: var(--cart-pad-y) var(--cart-pad-x);
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 132px;
-  padding: 16px;
-  border: 1px dashed var(--ink-3);
-  border-radius: 4px;
-  text-align: center;
+  gap: 2px;
+  padding: 0 9px;
+  min-width: 0;
 }
 
-.slot-main {
+.cart-vol {
   margin: 0;
-  font-size: 15px;
-  color: var(--ink-2);
-  letter-spacing: 0.04em;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  color: var(--spine);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.slot-sub {
+.cart-name {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--ink-3);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  color: #222d33;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.slot-sub .mono {
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: var(--line);
-  color: var(--ink-2);
+.cart-meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: #5c666c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* 有卡带时的占位卡 */
+@keyframes cart-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 屏幕里的卡带网格 */
 
 .slot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 20px 18px;
+  justify-items: start;
 }
 
-.cart-card {
+/* --------------------------------------------------------------------------
+   空槽：真插槽，不是虚线框
+   -------------------------------------------------------------------------- */
+
+.slot {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent-2);
-  border-radius: 4px;
-  background: var(--panel);
+  align-items: center;
+  justify-content: center;
+  height: 132px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e8ecec 0%, #dde3e4 100%);
+  box-shadow:
+    inset 0 3px 10px rgba(20, 32, 40, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8);
 }
 
-.cart-title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.6;
-  color: var(--ink);
+/* 顶部两条 3px 导轨，左右各留 18px */
+
+.slot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 10px;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 88%),
+    linear-gradient(90deg, rgba(20, 32, 40, 0.18), rgba(20, 32, 40, 0) 88%);
+  background-repeat: no-repeat;
+  background-size: 100% 3px, 100% 3px;
+  background-position: 0 0, 0 6px;
+  pointer-events: none;
 }
 
-.cart-sub {
+.slot-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  text-align: left;
+}
+
+/* 18px 的 → 箭头，全用 border 画 */
+
+.slot-arrow {
+  position: relative;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.slot-arrow::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 14px;
+  height: 2px;
+  background: var(--ink-3);
+}
+
+.slot-arrow::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 1px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--ink-3);
+  border-right: 2px solid var(--ink-3);
+  transform: rotate(45deg);
+}
+
+.slot-code {
   margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.slot-hint {
+  margin: 2px 0 0;
   font-size: 12.5px;
-  line-height: 1.6;
+  line-height: 1.7;
   color: var(--ink-2);
 }
 
-.cart-foot {
-  margin: 6px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--ink-3);
+.slot-hint .mono {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(20, 32, 40, 0.07);
+  color: var(--ink-2);
 }
 
 /* --------------------------------------------------------------------------
@@ -334,7 +656,7 @@ body {
   padding: 22px 24px;
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--panel);
 }
 
@@ -354,14 +676,14 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   底栏
+   底栏 + 丝印
    -------------------------------------------------------------------------- */
 
 .footrail {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 10px 24px 14px;
+  padding: 9px 22px 11px;
   font-size: 12px;
   line-height: 1.6;
   color: #7f8f99;
@@ -390,6 +712,18 @@ body {
 .hint {
   margin-left: auto;
   color: #6b7b85;
+}
+
+.silkscreen {
+  flex: 0 0 auto;
+  margin-left: 18px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+  user-select: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -423,18 +757,21 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   窄屏
+   窄屏：卡仓变横向滑轨
    -------------------------------------------------------------------------- */
 
-@media (max-width: 760px) {
+@media (max-width: 899px) {
   .toprail {
     flex-wrap: wrap;
-    gap: 4px 12px;
-    padding: 12px 18px 10px;
+    align-content: center;
+    gap: 0 12px;
+    height: auto;
+    padding: 9px 16px 0 30px;
   }
 
   .brand {
     order: 1;
+    height: 28px;
   }
 
   .btn-import {
@@ -446,13 +783,87 @@ body {
     order: 3;
     width: 100%;
     margin-left: 0;
-    padding-top: 8px;
+    padding: 7px 0 9px;
     border-top: 1px solid var(--shell-line);
+    margin-top: 9px;
+    flex-wrap: nowrap;
+  }
+
+  .deck {
+    flex-direction: column;
+  }
+
+  .rack {
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 10px 14px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--shell-line);
+    overflow: visible;
+  }
+
+  .rack-label {
+    margin-bottom: 9px;
+  }
+
+  .rack-body {
+    flex-direction: row;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cart {
+    --cart-w: 132px;
+    --cart-h: 88px;
+    --cart-pad-y: 7px;
+    --cart-pad-x: 11px;
+  }
+
+  .cart-grip {
+    width: 14px;
+  }
+
+  .cart-label {
+    padding: 0 7px;
+    gap: 1px;
+  }
+
+  .cart-vol {
+    font-size: 7.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .cart-name {
+    font-size: 11px;
+  }
+
+  .cart-meta {
+    font-size: 9px;
+  }
+
+  .stage {
+    padding: 10px;
   }
 
   .screen {
-    margin-top: 14px;
-    padding: 22px;
+    max-width: none;
+    padding: 22px 18px 26px;
+  }
+
+  .gauge-cell {
+    padding: 0 10px;
+  }
+
+  .gauge-num {
+    font-size: 22px;
+  }
+
+  .gauge-label {
+    font-size: 9px;
+    letter-spacing: 0.18em;
   }
 
   .page-head {
@@ -465,12 +876,21 @@ body {
     white-space: normal;
   }
 
+  .slot {
+    height: 120px;
+  }
+
+  .slot-inner {
+    gap: 10px;
+    padding: 0 12px;
+  }
+
   .footrail {
-    padding: 9px 18px 12px;
+    padding: 8px 16px 10px;
   }
 
   .footrail .hint {
-    font-size: 11.5px;
+    display: none;
   }
 }
 
@@ -479,8 +899,9 @@ body {
     display: none;
   }
 
-  .footrail .hint {
-    display: none;
+  .silkscreen {
+    margin-left: auto;
+    font-size: 8px;
   }
 }
 
@@ -490,7 +911,13 @@ body {
     opacity: 0.9;
   }
 
+  .cart {
+    animation: none;
+  }
+
   * {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

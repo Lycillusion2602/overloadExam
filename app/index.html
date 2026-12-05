@@ -29,12 +29,22 @@
       <button class="btn-import" id="import-btn" type="button">插卡</button>
     </header>
 
-    <main id="screen" class="screen" tabindex="-1"></main>
+    <div class="deck">
+      <aside class="rack" id="rack" aria-label="卡仓">
+        <p class="rack-label">卡仓 / CARTRIDGE BAY</p>
+        <div class="rack-body" id="rack-body"></div>
+      </aside>
+
+      <div class="stage">
+        <main id="screen" class="screen" tabindex="-1"></main>
+      </div>
+    </div>
 
     <footer class="footrail">
       <span class="led" aria-hidden="true"></span>
       <span class="status" id="status">通电中</span>
       <span class="hint" id="hint">点导航切换 · 插卡开始</span>
+      <span class="silkscreen" aria-hidden="true">MODEL OL-51 / 2026</span>
     </footer>
   </div>
 

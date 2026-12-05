@@ -172,7 +172,19 @@ async function boot() {
 
   if (hintEl) hintEl.textContent = '点导航切换 · 插卡开始';
 
-  // 通电自检：本机存储能不能开
+  // 先把外壳画出来：存储能不能开是后面的事，页面不许白着。
+  // 用 replaceState 补默认路由，它不触发 hashchange，免得渲染两遍。
+  if (!location.hash) {
+    try {
+      history.replaceState(null, '', '#' + DEFAULT_ROUTE);
+    } catch (err) {
+      // 极少数环境禁 replaceState；parseHash 空 hash 本来也会回默认路由
+      console.warn('[boot] 补默认路由失败，按默认路由渲染', err);
+    }
+  }
+  render();
+
+  // 再异步自检存储：失败只动底栏状态与 toast，视图自己兜自己的错
   try {
     await db.all('cartridges');
     setStatus('存储就绪');
@@ -181,11 +193,6 @@ async function boot() {
     setStatus('存储不可用');
     toast('本机存储打不开，卡带与成绩都存不下来。');
   }
-
-  if (!location.hash) {
-    location.replace('#' + DEFAULT_ROUTE);
-  }
-  render();
 }
 
 boot().catch((err) => {
