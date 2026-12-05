@@ -1,0 +1,792 @@
+{
+  "1440x980": {
+    "empty": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440
+      },
+      "colors": {
+        "body": "rgb(251, 246, 238)",
+        "topbar": "rgb(251, 246, 238)",
+        "rail": "rgb(244, 234, 218)",
+        "main": "rgb(251, 246, 238)",
+        "sheet": "rgb(244, 234, 218)",
+        "statusbar": "rgb(244, 234, 218)",
+        "selectedRow": null,
+        "stepNum": "rgb(247, 225, 203)",
+        "steps": "rgb(254, 251, 246)"
+      },
+      "layout": {
+        "inner": {
+          "x": 282,
+          "y": 88,
+          "w": 680,
+          "h": 832,
+          "bottom": 920
+        },
+        "head": null,
+        "actions": null,
+        "contentH": null
+      },
+      "rail": {
+        "x": 0,
+        "y": 56,
+        "w": 44,
+        "h": 896,
+        "bottom": 952
+      },
+      "railEmpty": true,
+      "steps": 3,
+      "stepNumRect": {
+        "x": 299,
+        "y": 152.4,
+        "w": 24,
+        "h": 24,
+        "bottom": 176.4
+      },
+      "primaryFilled": [],
+      "btnCount": 2,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 32,
+          "w": 60
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgb(254, 251, 246)",
+          "border": "rgba(42, 35, 28, 0.12) 1px",
+          "color": "rgb(115, 102, 90)",
+          "radius": "4px",
+          "h": 48,
+          "w": 207
+        }
+      ],
+      "warmPixels": null,
+      "shadows": 0,
+      "drawer": null,
+      "drawerBtn": "答题卡 0/0"
+    },
+    "loaded": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440
+      },
+      "colors": {
+        "body": "rgb(251, 246, 238)",
+        "topbar": "rgb(251, 246, 238)",
+        "rail": "rgb(244, 234, 218)",
+        "main": "rgb(251, 246, 238)",
+        "sheet": "rgb(244, 234, 218)",
+        "statusbar": "rgb(244, 234, 218)",
+        "selectedRow": "rgb(247, 225, 203)",
+        "stepNum": null,
+        "steps": null
+      },
+      "layout": {
+        "inner": {
+          "x": 360,
+          "y": 88,
+          "w": 680,
+          "h": 832,
+          "bottom": 920
+        },
+        "head": {
+          "x": 360,
+          "y": 88,
+          "w": 680,
+          "h": 55.5,
+          "bottom": 143.5
+        },
+        "actions": {
+          "x": 360,
+          "y": 296.5,
+          "w": 680,
+          "h": 65,
+          "bottom": 361.5
+        },
+        "contentH": 273.5
+      },
+      "rail": {
+        "x": 0,
+        "y": 56,
+        "w": 200,
+        "h": 896,
+        "bottom": 952
+      },
+      "railEmpty": false,
+      "steps": 0,
+      "stepNumRect": null,
+      "primaryFilled": [
+        "开始考试"
+      ],
+      "btnCount": 4,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 32,
+          "w": 60
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "border": "rgb(46, 95, 102) 1px",
+          "color": "rgb(251, 246, 238)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgb(254, 251, 246)",
+          "border": "rgba(42, 35, 28, 0.12) 1px",
+          "color": "rgb(115, 102, 90)",
+          "radius": "4px",
+          "h": 48,
+          "w": 207
+        }
+      ],
+      "warmPixels": null,
+      "shadows": 0,
+      "drawer": null,
+      "drawerBtn": "答题卡 0/48"
+    },
+    "drawer": null
+  },
+  "768x1024": {
+    "empty": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "scroll": {
+        "scrollW": 768,
+        "clientW": 768
+      },
+      "colors": {
+        "body": "rgb(251, 246, 238)",
+        "topbar": "rgb(251, 246, 238)",
+        "rail": "rgb(244, 234, 218)",
+        "main": "rgb(251, 246, 238)",
+        "sheet": "rgb(244, 234, 218)",
+        "statusbar": "rgb(244, 234, 218)",
+        "selectedRow": null,
+        "stepNum": "rgb(247, 225, 203)",
+        "steps": "rgb(254, 251, 246)"
+      },
+      "layout": {
+        "inner": {
+          "x": 24,
+          "y": 72,
+          "w": 720,
+          "h": 900,
+          "bottom": 972
+        },
+        "head": null,
+        "actions": null,
+        "contentH": null
+      },
+      "rail": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "railEmpty": true,
+      "steps": 3,
+      "stepNumRect": {
+        "x": 41,
+        "y": 132.4,
+        "w": 24,
+        "h": 24,
+        "bottom": 156.4
+      },
+      "primaryFilled": [],
+      "btnCount": 2,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 32,
+          "w": 60
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgb(254, 251, 246)",
+          "border": "rgba(42, 35, 28, 0.12) 1px",
+          "color": "rgb(115, 102, 90)",
+          "radius": "4px",
+          "h": 48,
+          "w": 720
+        }
+      ],
+      "warmPixels": null,
+      "shadows": 0,
+      "drawer": null,
+      "drawerBtn": "答题卡 0/0"
+    },
+    "loaded": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "scroll": {
+        "scrollW": 768,
+        "clientW": 768
+      },
+      "colors": {
+        "body": "rgb(251, 246, 238)",
+        "topbar": "rgb(251, 246, 238)",
+        "rail": "rgb(244, 234, 218)",
+        "main": "rgb(251, 246, 238)",
+        "sheet": "rgb(244, 234, 218)",
+        "statusbar": "rgb(244, 234, 218)",
+        "selectedRow": "rgb(247, 225, 203)",
+        "stepNum": null,
+        "steps": null
+      },
+      "layout": {
+        "inner": {
+          "x": 24,
+          "y": 148,
+          "w": 720,
+          "h": 824,
+          "bottom": 972
+        },
+        "head": {
+          "x": 24,
+          "y": 148,
+          "w": 720,
+          "h": 55.5,
+          "bottom": 203.5
+        },
+        "actions": {
+          "x": 24,
+          "y": 356.5,
+          "w": 720,
+          "h": 65,
+          "bottom": 421.5
+        },
+        "contentH": 273.5
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 768,
+        "h": 76,
+        "bottom": 124
+      },
+      "railEmpty": false,
+      "steps": 0,
+      "stepNumRect": null,
+      "primaryFilled": [
+        "开始考试"
+      ],
+      "btnCount": 4,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 32,
+          "w": 60
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "border": "rgb(46, 95, 102) 1px",
+          "color": "rgb(251, 246, 238)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgb(254, 251, 246)",
+          "border": "rgba(42, 35, 28, 0.12) 1px",
+          "color": "rgb(115, 102, 90)",
+          "radius": "4px",
+          "h": 48,
+          "w": 720
+        }
+      ],
+      "warmPixels": null,
+      "shadows": 0,
+      "drawer": null,
+      "drawerBtn": "答题卡 0/48"
+    },
+    "drawer": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "scroll": {
+        "scrollW": 768,
+        "clientW": 768
+      },
+      "colors": {
+        "body": "rgb(251, 246, 238)",
+        "topbar": "rgb(251, 246, 238)",
+        "rail": "rgb(244, 234, 218)",
+        "main": "rgb(251, 246, 238)",
+        "sheet": "rgb(244, 234, 218)",
+        "statusbar": "rgb(244, 234, 218)",
+        "selectedRow": "rgb(247, 225, 203)",
+        "stepNum": null,
+        "steps": null
+      },
+      "layout": {
+        "inner": {
+          "x": 24,
+          "y": 148,
+          "w": 720,
+          "h": 824,
+          "bottom": 972
+        },
+        "head": {
+          "x": 24,
+          "y": 148,
+          "w": 720,
+          "h": 55.5,
+          "bottom": 203.5
+        },
+        "actions": {
+          "x": 24,
+          "y": 356.5,
+          "w": 720,
+          "h": 65,
+          "bottom": 421.5
+        },
+        "contentH": 273.5
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 768,
+        "h": 76,
+        "bottom": 124
+      },
+      "railEmpty": false,
+      "steps": 0,
+      "stepNumRect": null,
+      "primaryFilled": [
+        "开始考试"
+      ],
+      "btnCount": 4,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 32,
+          "w": 60
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "border": "rgb(46, 95, 102) 1px",
+          "color": "rgb(251, 246, 238)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgb(254, 251, 246)",
+          "border": "rgba(42, 35, 28, 0.12) 1px",
+          "color": "rgb(115, 102, 90)",
+          "radius": "4px",
+          "h": 48,
+          "w": 720
+        }
+      ],
+      "warmPixels": null,
+      "shadows": 0,
+      "drawer": "open",
+      "drawerBtn": "答题卡 0/48"
+    }
+  },
+  "390x844": {
+    "empty": {
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll": {
+        "scrollW": 390,
+        "clientW": 390
+      },
+      "colors": {
+        "body": "rgb(251, 246, 238)",
+        "topbar": "rgb(251, 246, 238)",
+        "rail": "rgb(244, 234, 218)",
+        "main": "rgb(251, 246, 238)",
+        "sheet": "rgb(244, 234, 218)",
+        "statusbar": "rgb(244, 234, 218)",
+        "selectedRow": null,
+        "stepNum": "rgb(247, 225, 203)",
+        "steps": "rgb(254, 251, 246)"
+      },
+      "layout": {
+        "inner": {
+          "x": 24,
+          "y": 72,
+          "w": 342,
+          "h": 720,
+          "bottom": 792
+        },
+        "head": null,
+        "actions": null,
+        "contentH": null
+      },
+      "rail": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "railEmpty": true,
+      "steps": 3,
+      "stepNumRect": {
+        "x": 41,
+        "y": 132.4,
+        "w": 24,
+        "h": 24,
+        "bottom": 156.4
+      },
+      "primaryFilled": [],
+      "btnCount": 2,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 32,
+          "w": 60
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgb(254, 251, 246)",
+          "border": "rgba(42, 35, 28, 0.12) 1px",
+          "color": "rgb(115, 102, 90)",
+          "radius": "4px",
+          "h": 48,
+          "w": 342
+        }
+      ],
+      "warmPixels": null,
+      "shadows": 0,
+      "drawer": null,
+      "drawerBtn": "答题卡 0/0"
+    },
+    "loaded": {
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll": {
+        "scrollW": 390,
+        "clientW": 390
+      },
+      "colors": {
+        "body": "rgb(251, 246, 238)",
+        "topbar": "rgb(251, 246, 238)",
+        "rail": "rgb(244, 234, 218)",
+        "main": "rgb(251, 246, 238)",
+        "sheet": "rgb(244, 234, 218)",
+        "statusbar": "rgb(244, 234, 218)",
+        "selectedRow": "rgb(247, 225, 203)",
+        "stepNum": null,
+        "steps": null
+      },
+      "layout": {
+        "inner": {
+          "x": 24,
+          "y": 148,
+          "w": 342,
+          "h": 644,
+          "bottom": 792
+        },
+        "head": {
+          "x": 24,
+          "y": 148,
+          "w": 342,
+          "h": 55.5,
+          "bottom": 203.5
+        },
+        "actions": {
+          "x": 24,
+          "y": 356.5,
+          "w": 342,
+          "h": 65,
+          "bottom": 421.5
+        },
+        "contentH": 273.5
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 390,
+        "h": 76,
+        "bottom": 124
+      },
+      "railEmpty": false,
+      "steps": 0,
+      "stepNumRect": null,
+      "primaryFilled": [
+        "开始考试"
+      ],
+      "btnCount": 4,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 32,
+          "w": 60
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "border": "rgb(46, 95, 102) 1px",
+          "color": "rgb(251, 246, 238)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgb(254, 251, 246)",
+          "border": "rgba(42, 35, 28, 0.12) 1px",
+          "color": "rgb(115, 102, 90)",
+          "radius": "4px",
+          "h": 48,
+          "w": 342
+        }
+      ],
+      "warmPixels": null,
+      "shadows": 0,
+      "drawer": null,
+      "drawerBtn": "答题卡 0/48"
+    },
+    "drawer": {
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll": {
+        "scrollW": 390,
+        "clientW": 390
+      },
+      "colors": {
+        "body": "rgb(251, 246, 238)",
+        "topbar": "rgb(251, 246, 238)",
+        "rail": "rgb(244, 234, 218)",
+        "main": "rgb(251, 246, 238)",
+        "sheet": "rgb(244, 234, 218)",
+        "statusbar": "rgb(244, 234, 218)",
+        "selectedRow": "rgb(247, 225, 203)",
+        "stepNum": null,
+        "steps": null
+      },
+      "layout": {
+        "inner": {
+          "x": 24,
+          "y": 148,
+          "w": 342,
+          "h": 644,
+          "bottom": 792
+        },
+        "head": {
+          "x": 24,
+          "y": 148,
+          "w": 342,
+          "h": 55.5,
+          "bottom": 203.5
+        },
+        "actions": {
+          "x": 24,
+          "y": 356.5,
+          "w": 342,
+          "h": 65,
+          "bottom": 421.5
+        },
+        "contentH": 273.5
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 390,
+        "h": 76,
+        "bottom": 124
+      },
+      "railEmpty": false,
+      "steps": 0,
+      "stepNumRect": null,
+      "primaryFilled": [
+        "开始考试"
+      ],
+      "btnCount": 4,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 32,
+          "w": 60
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "border": "rgb(46, 95, 102) 1px",
+          "color": "rgb(251, 246, 238)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "border": "rgba(42, 35, 28, 0.22) 1px",
+          "color": "rgb(42, 35, 28)",
+          "radius": "4px",
+          "h": 40,
+          "w": 106
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgb(254, 251, 246)",
+          "border": "rgba(42, 35, 28, 0.12) 1px",
+          "color": "rgb(115, 102, 90)",
+          "radius": "4px",
+          "h": 48,
+          "w": 342
+        }
+      ],
+      "warmPixels": null,
+      "shadows": 0,
+      "drawer": "open",
+      "drawerBtn": "答题卡 0/48"
+    }
+  },
+  "problems": []
+}

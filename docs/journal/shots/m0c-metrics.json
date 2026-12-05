@@ -1,0 +1,1898 @@
+{
+  "375": {
+    "empty": {
+      "viewport": [
+        375,
+        812
+      ],
+      "scroll": {
+        "scrollW": 375,
+        "clientW": 375,
+        "scrollH": 812,
+        "clientH": 812,
+        "needsVerticalScroll": false
+      },
+      "rack": {
+        "width": 0,
+        "display": "none",
+        "flexBasis": "56px",
+        "is": "rack is-empty",
+        "background": "rgb(10, 15, 18)",
+        "rail": "flex"
+      },
+      "rackBodyScroll": {
+        "scrollW": 0,
+        "clientW": 0
+      },
+      "gauge": {
+        "x": 29,
+        "y": 123,
+        "w": 317,
+        "h": 59.8,
+        "right": 346,
+        "bottom": 182.8
+      },
+      "screen": {
+        "x": 10,
+        "y": 100,
+        "w": 355,
+        "h": 664.8,
+        "right": 365,
+        "bottom": 764.8
+      },
+      "screenRatio": 81.9,
+      "stageCartCount": 0,
+      "rackCartCount": 0,
+      "stageCart": null,
+      "stageCartTitle": null,
+      "detailHead": null,
+      "spec": null,
+      "specRows": 0,
+      "specValues": [],
+      "detailGap": null,
+      "actions": null,
+      "buttons": [],
+      "actionsNote": null,
+      "steps": 3,
+      "stepNums": [
+        "01",
+        "02",
+        "03"
+      ],
+      "slot": {
+        "x": 29,
+        "y": 204.8,
+        "w": 317,
+        "h": 112,
+        "right": 346,
+        "bottom": 316.8
+      },
+      "slotArrow": {
+        "x": 47,
+        "y": 248.8,
+        "w": 44,
+        "h": 24,
+        "right": 91,
+        "bottom": 272.8
+      },
+      "slotCopy": {
+        "x": 91,
+        "y": 239.7,
+        "w": 237,
+        "h": 42.2,
+        "right": 328,
+        "bottom": 281.9
+      },
+      "arrowCopyOverlap": false,
+      "cartCss": {
+        "w": null,
+        "h": null,
+        "stageW": null,
+        "stageH": null,
+        "gripW": null,
+        "stageGripW": null,
+        "boxShadow": null,
+        "topBand": null,
+        "stickerInset": [
+          null,
+          null,
+          null
+        ]
+      },
+      "selected": null,
+      "rackCartStates": [],
+      "ariaSelected": [],
+      "activeDescendant": null,
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "hintDisplay": "none",
+        "silkscreen": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "silkDisplay": "none",
+        "gap": 0,
+        "silkRightInset": 375
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          182.796875,
+          0,
+          null,
+          null
+        ],
+        "allUnderViewport": false
+      },
+      "errors": []
+    },
+    "dflt": {
+      "viewport": [
+        375,
+        812
+      ],
+      "scroll": {
+        "scrollW": 360,
+        "clientW": 360,
+        "scrollH": 1010,
+        "clientH": 812,
+        "needsVerticalScroll": true
+      },
+      "rack": {
+        "width": 360,
+        "display": "flex",
+        "flexBasis": "auto",
+        "is": "rack",
+        "background": "rgb(10, 15, 18)",
+        "rail": "none"
+      },
+      "rackBodyScroll": {
+        "scrollW": 462,
+        "clientW": 332
+      },
+      "gauge": {
+        "x": 29,
+        "y": 265.3,
+        "w": 302,
+        "h": 59.8,
+        "right": 331,
+        "bottom": 325.1
+      },
+      "screen": {
+        "x": 10,
+        "y": 242.3,
+        "w": 340,
+        "h": 720.1,
+        "right": 350,
+        "bottom": 962.4
+      },
+      "screenRatio": 88.7,
+      "stageCartCount": 1,
+      "rackCartCount": 3,
+      "stageCart": {
+        "x": 29,
+        "y": 380.3,
+        "w": 264,
+        "h": 176,
+        "right": 293,
+        "bottom": 556.3
+      },
+      "stageCartTitle": "卷 A · 基础覆盖",
+      "detailHead": "当前卡带01 / 03",
+      "spec": {
+        "x": 29,
+        "y": 576.3,
+        "w": 302,
+        "h": 218,
+        "right": 331,
+        "bottom": 794.2
+      },
+      "specRows": 5,
+      "specValues": [
+        "48题",
+        "45分钟",
+        "100分",
+        "82分",
+        "7题"
+      ],
+      "detailGap": -264,
+      "actions": {
+        "x": 29,
+        "y": 810.2,
+        "w": 302,
+        "h": 75.8,
+        "right": 331,
+        "bottom": 886
+      },
+      "buttons": [
+        {
+          "label": "开始考试",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(63, 111, 122)",
+          "rect": {
+            "x": 29,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        },
+        {
+          "label": "练习模式",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 121.5,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        },
+        {
+          "label": "错题重练",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 214,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        }
+      ],
+      "actionsNote": "待 M1 接通",
+      "steps": 0,
+      "stepNums": [],
+      "slot": null,
+      "slotArrow": null,
+      "slotCopy": null,
+      "arrowCopyOverlap": null,
+      "cartCss": {
+        "w": "132px",
+        "h": "88px",
+        "stageW": "264px",
+        "stageH": "176px",
+        "gripW": "34px",
+        "stageGripW": "68px",
+        "boxShadow": "rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.38) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px",
+        "topBand": "100% 6px, 100% 100%",
+        "stickerInset": [
+          "10px",
+          "12px",
+          "34px"
+        ]
+      },
+      "selected": "mcu-a",
+      "rackCartStates": [
+        {
+          "i": 0,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(64, 86, 96) 0%, rgb(",
+          "isSelected": "true"
+        },
+        {
+          "i": 1,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        },
+        {
+          "i": 2,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        }
+      ],
+      "ariaSelected": [
+        "true",
+        "false",
+        "false"
+      ],
+      "activeDescendant": "cart-opt-0",
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "hintDisplay": "none",
+        "silkscreen": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "silkDisplay": "none",
+        "gap": 0,
+        "silkRightInset": 375
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          325.09375,
+          232.296875,
+          556.28125,
+          886.03125
+        ],
+        "allUnderViewport": false
+      },
+      "errors": []
+    },
+    "second": {
+      "viewport": [
+        375,
+        812
+      ],
+      "scroll": {
+        "scrollW": 360,
+        "clientW": 360,
+        "scrollH": 1010,
+        "clientH": 812,
+        "needsVerticalScroll": true
+      },
+      "rack": {
+        "width": 360,
+        "display": "flex",
+        "flexBasis": "auto",
+        "is": "rack",
+        "background": "rgb(10, 15, 18)",
+        "rail": "none"
+      },
+      "rackBodyScroll": {
+        "scrollW": 462,
+        "clientW": 332
+      },
+      "gauge": {
+        "x": 29,
+        "y": 265.3,
+        "w": 302,
+        "h": 59.8,
+        "right": 331,
+        "bottom": 325.1
+      },
+      "screen": {
+        "x": 10,
+        "y": 242.3,
+        "w": 340,
+        "h": 720.1,
+        "right": 350,
+        "bottom": 962.4
+      },
+      "screenRatio": 88.7,
+      "stageCartCount": 1,
+      "rackCartCount": 3,
+      "stageCart": {
+        "x": 29,
+        "y": 380.3,
+        "w": 264,
+        "h": 176,
+        "right": 293,
+        "bottom": 556.3
+      },
+      "stageCartTitle": "卷 B · 中断与定时",
+      "detailHead": "当前卡带02 / 03",
+      "spec": {
+        "x": 29,
+        "y": 576.3,
+        "w": 302,
+        "h": 218,
+        "right": 331,
+        "bottom": 794.2
+      },
+      "specRows": 5,
+      "specValues": [
+        "32题",
+        "60分钟",
+        "100分",
+        "—",
+        "0题"
+      ],
+      "detailGap": -264,
+      "actions": {
+        "x": 29,
+        "y": 810.2,
+        "w": 302,
+        "h": 75.8,
+        "right": 331,
+        "bottom": 886
+      },
+      "buttons": [
+        {
+          "label": "开始考试",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(63, 111, 122)",
+          "rect": {
+            "x": 29,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        },
+        {
+          "label": "练习模式",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 121.5,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        },
+        {
+          "label": "错题重练",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 214,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        }
+      ],
+      "actionsNote": "待 M1 接通",
+      "steps": 0,
+      "stepNums": [],
+      "slot": null,
+      "slotArrow": null,
+      "slotCopy": null,
+      "arrowCopyOverlap": null,
+      "cartCss": {
+        "w": "132px",
+        "h": "88px",
+        "stageW": "264px",
+        "stageH": "176px",
+        "gripW": "34px",
+        "stageGripW": "68px",
+        "boxShadow": "rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.38) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px",
+        "topBand": "100% 6px, 100% 100%",
+        "stickerInset": [
+          "10px",
+          "12px",
+          "34px"
+        ]
+      },
+      "selected": "mcu-b",
+      "rackCartStates": [
+        {
+          "i": 0,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        },
+        {
+          "i": 1,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(64, 86, 96) 0%, rgb(",
+          "isSelected": "true"
+        },
+        {
+          "i": 2,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        }
+      ],
+      "ariaSelected": [
+        "false",
+        "true",
+        "false"
+      ],
+      "activeDescendant": "cart-opt-1",
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "hintDisplay": "none",
+        "silkscreen": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "silkDisplay": "none",
+        "gap": 0,
+        "silkRightInset": 375
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          325.09375,
+          232.296875,
+          556.28125,
+          886.03125
+        ],
+        "allUnderViewport": false
+      },
+      "errors": []
+    },
+    "reloaded": {
+      "viewport": [
+        375,
+        812
+      ],
+      "scroll": {
+        "scrollW": 360,
+        "clientW": 360,
+        "scrollH": 1010,
+        "clientH": 812,
+        "needsVerticalScroll": true
+      },
+      "rack": {
+        "width": 360,
+        "display": "flex",
+        "flexBasis": "auto",
+        "is": "rack",
+        "background": "rgb(10, 15, 18)",
+        "rail": "none"
+      },
+      "rackBodyScroll": {
+        "scrollW": 462,
+        "clientW": 332
+      },
+      "gauge": {
+        "x": 29,
+        "y": 265.3,
+        "w": 302,
+        "h": 59.8,
+        "right": 331,
+        "bottom": 325.1
+      },
+      "screen": {
+        "x": 10,
+        "y": 242.3,
+        "w": 340,
+        "h": 720.1,
+        "right": 350,
+        "bottom": 962.4
+      },
+      "screenRatio": 88.7,
+      "stageCartCount": 1,
+      "rackCartCount": 3,
+      "stageCart": {
+        "x": 29,
+        "y": 380.3,
+        "w": 264,
+        "h": 176,
+        "right": 293,
+        "bottom": 556.3
+      },
+      "stageCartTitle": "卷 B · 中断与定时",
+      "detailHead": "当前卡带02 / 03",
+      "spec": {
+        "x": 29,
+        "y": 576.3,
+        "w": 302,
+        "h": 218,
+        "right": 331,
+        "bottom": 794.2
+      },
+      "specRows": 5,
+      "specValues": [
+        "32题",
+        "60分钟",
+        "100分",
+        "—",
+        "0题"
+      ],
+      "detailGap": -264,
+      "actions": {
+        "x": 29,
+        "y": 810.2,
+        "w": 302,
+        "h": 75.8,
+        "right": 331,
+        "bottom": 886
+      },
+      "buttons": [
+        {
+          "label": "开始考试",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(63, 111, 122)",
+          "rect": {
+            "x": 29,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        },
+        {
+          "label": "练习模式",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 121.5,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        },
+        {
+          "label": "错题重练",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 214,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        }
+      ],
+      "actionsNote": "待 M1 接通",
+      "steps": 0,
+      "stepNums": [],
+      "slot": null,
+      "slotArrow": null,
+      "slotCopy": null,
+      "arrowCopyOverlap": null,
+      "cartCss": {
+        "w": "132px",
+        "h": "88px",
+        "stageW": "264px",
+        "stageH": "176px",
+        "gripW": "34px",
+        "stageGripW": "68px",
+        "boxShadow": "rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.38) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px",
+        "topBand": "100% 6px, 100% 100%",
+        "stickerInset": [
+          "10px",
+          "12px",
+          "34px"
+        ]
+      },
+      "selected": "mcu-b",
+      "rackCartStates": [
+        {
+          "i": 0,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        },
+        {
+          "i": 1,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(64, 86, 96) 0%, rgb(",
+          "isSelected": "true"
+        },
+        {
+          "i": 2,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        }
+      ],
+      "ariaSelected": [
+        "false",
+        "true",
+        "false"
+      ],
+      "activeDescendant": "cart-opt-1",
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "hintDisplay": "none",
+        "silkscreen": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "silkDisplay": "none",
+        "gap": 0,
+        "silkRightInset": 375
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          325.09375,
+          232.296875,
+          556.28125,
+          886.03125
+        ],
+        "allUnderViewport": false
+      },
+      "errors": []
+    },
+    "keyup": {
+      "viewport": [
+        375,
+        812
+      ],
+      "scroll": {
+        "scrollW": 360,
+        "clientW": 360,
+        "scrollH": 1010,
+        "clientH": 812,
+        "needsVerticalScroll": true
+      },
+      "rack": {
+        "width": 360,
+        "display": "flex",
+        "flexBasis": "auto",
+        "is": "rack",
+        "background": "rgb(10, 15, 18)",
+        "rail": "none"
+      },
+      "rackBodyScroll": {
+        "scrollW": 462,
+        "clientW": 332
+      },
+      "gauge": {
+        "x": 29,
+        "y": 265.3,
+        "w": 302,
+        "h": 59.8,
+        "right": 331,
+        "bottom": 325.1
+      },
+      "screen": {
+        "x": 10,
+        "y": 242.3,
+        "w": 340,
+        "h": 720.1,
+        "right": 350,
+        "bottom": 962.4
+      },
+      "screenRatio": 88.7,
+      "stageCartCount": 1,
+      "rackCartCount": 3,
+      "stageCart": {
+        "x": 29,
+        "y": 380.3,
+        "w": 264,
+        "h": 176,
+        "right": 293,
+        "bottom": 556.3
+      },
+      "stageCartTitle": "卷 A · 基础覆盖",
+      "detailHead": "当前卡带01 / 03",
+      "spec": {
+        "x": 29,
+        "y": 576.3,
+        "w": 302,
+        "h": 218,
+        "right": 331,
+        "bottom": 794.2
+      },
+      "specRows": 5,
+      "specValues": [
+        "48题",
+        "45分钟",
+        "100分",
+        "82分",
+        "7题"
+      ],
+      "detailGap": -264,
+      "actions": {
+        "x": 29,
+        "y": 810.2,
+        "w": 302,
+        "h": 75.8,
+        "right": 331,
+        "bottom": 886
+      },
+      "buttons": [
+        {
+          "label": "开始考试",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(63, 111, 122)",
+          "rect": {
+            "x": 29,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        },
+        {
+          "label": "练习模式",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 121.5,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        },
+        {
+          "label": "错题重练",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 214,
+            "y": 825.2,
+            "w": 82.5,
+            "h": 34
+          }
+        }
+      ],
+      "actionsNote": "待 M1 接通",
+      "steps": 0,
+      "stepNums": [],
+      "slot": null,
+      "slotArrow": null,
+      "slotCopy": null,
+      "arrowCopyOverlap": null,
+      "cartCss": {
+        "w": "132px",
+        "h": "88px",
+        "stageW": "264px",
+        "stageH": "176px",
+        "gripW": "34px",
+        "stageGripW": "68px",
+        "boxShadow": "rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.38) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px",
+        "topBand": "100% 6px, 100% 100%",
+        "stickerInset": [
+          "10px",
+          "12px",
+          "34px"
+        ]
+      },
+      "selected": "mcu-a",
+      "rackCartStates": [
+        {
+          "i": 0,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(64, 86, 96) 0%, rgb(",
+          "isSelected": "true"
+        },
+        {
+          "i": 1,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        },
+        {
+          "i": 2,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        }
+      ],
+      "ariaSelected": [
+        "true",
+        "false",
+        "false"
+      ],
+      "activeDescendant": "cart-opt-0",
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "hintDisplay": "none",
+        "silkscreen": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "silkDisplay": "none",
+        "gap": 0,
+        "silkRightInset": 375
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          325.09375,
+          232.296875,
+          556.28125,
+          886.03125
+        ],
+        "allUnderViewport": false
+      },
+      "errors": []
+    },
+    "exceptions": []
+  },
+  "1440": {
+    "empty": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440,
+        "scrollH": 980,
+        "clientH": 980,
+        "needsVerticalScroll": false
+      },
+      "rack": {
+        "width": 56,
+        "display": "flex",
+        "flexBasis": "56px",
+        "is": "rack is-empty",
+        "background": "rgb(10, 15, 18)",
+        "rail": "flex"
+      },
+      "rackBodyScroll": {
+        "scrollW": 0,
+        "clientW": 0
+      },
+      "gauge": {
+        "x": 737,
+        "y": 109,
+        "w": 642,
+        "h": 65.9,
+        "right": 1379,
+        "bottom": 174.9
+      },
+      "screen": {
+        "x": 698,
+        "y": 74,
+        "w": 720,
+        "h": 844.8,
+        "right": 1418,
+        "bottom": 918.8
+      },
+      "screenRatio": 86.2,
+      "stageCartCount": 0,
+      "rackCartCount": 0,
+      "stageCart": null,
+      "stageCartTitle": null,
+      "detailHead": null,
+      "spec": null,
+      "specRows": 0,
+      "specValues": [],
+      "detailGap": null,
+      "actions": null,
+      "buttons": [],
+      "actionsNote": null,
+      "steps": 3,
+      "stepNums": [
+        "01",
+        "02",
+        "03"
+      ],
+      "slot": {
+        "x": 737,
+        "y": 196.9,
+        "w": 642,
+        "h": 132,
+        "right": 1379,
+        "bottom": 328.9
+      },
+      "slotArrow": {
+        "x": 765,
+        "y": 250.9,
+        "w": 44,
+        "h": 24,
+        "right": 809,
+        "bottom": 274.9
+      },
+      "slotCopy": {
+        "x": 809,
+        "y": 241.8,
+        "w": 542,
+        "h": 42.2,
+        "right": 1351,
+        "bottom": 284
+      },
+      "arrowCopyOverlap": false,
+      "cartCss": {
+        "w": null,
+        "h": null,
+        "stageW": null,
+        "stageH": null,
+        "gripW": null,
+        "stageGripW": null,
+        "boxShadow": null,
+        "topBand": null,
+        "stickerInset": [
+          null,
+          null,
+          null
+        ]
+      },
+      "selected": null,
+      "rackCartStates": [],
+      "ariaSelected": [],
+      "activeDescendant": null,
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 108.5,
+          "y": 949.8,
+          "w": 118,
+          "h": 19.2,
+          "right": 226.5,
+          "bottom": 969
+        },
+        "hintDisplay": "block",
+        "silkscreen": {
+          "x": 1288.7,
+          "y": 952.2,
+          "w": 127.3,
+          "h": 14.4,
+          "right": 1416,
+          "bottom": 966.6
+        },
+        "silkDisplay": "block",
+        "gap": 1062.2,
+        "silkRightInset": 24
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          174.890625,
+          940.8125,
+          null,
+          null
+        ],
+        "allUnderViewport": false
+      },
+      "errors": []
+    },
+    "dflt": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440,
+        "scrollH": 980,
+        "clientH": 980,
+        "needsVerticalScroll": false
+      },
+      "rack": {
+        "width": 232,
+        "display": "flex",
+        "flexBasis": "232px",
+        "is": "rack",
+        "background": "rgb(10, 15, 18)",
+        "rail": "none"
+      },
+      "rackBodyScroll": {
+        "scrollW": 199,
+        "clientW": 199
+      },
+      "gauge": {
+        "x": 737,
+        "y": 109,
+        "w": 642,
+        "h": 65.9,
+        "right": 1379,
+        "bottom": 174.9
+      },
+      "screen": {
+        "x": 698,
+        "y": 74,
+        "w": 720,
+        "h": 844.8,
+        "right": 1418,
+        "bottom": 918.8
+      },
+      "screenRatio": 86.2,
+      "stageCartCount": 1,
+      "rackCartCount": 3,
+      "stageCart": {
+        "x": 737,
+        "y": 414.3,
+        "w": 264,
+        "h": 176,
+        "right": 1001,
+        "bottom": 590.3
+      },
+      "stageCartTitle": "卷 A · 基础覆盖",
+      "detailHead": "当前卡带01 / 03",
+      "spec": {
+        "x": 1029,
+        "y": 393.4,
+        "w": 350,
+        "h": 218,
+        "right": 1379,
+        "bottom": 611.3
+      },
+      "specRows": 5,
+      "specValues": [
+        "48题",
+        "45分钟",
+        "100分",
+        "82分",
+        "7题"
+      ],
+      "detailGap": 28,
+      "actions": {
+        "x": 737,
+        "y": 786.6,
+        "w": 642,
+        "h": 55,
+        "right": 1379,
+        "bottom": 841.6
+      },
+      "buttons": [
+        {
+          "label": "开始考试",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(63, 111, 122)",
+          "rect": {
+            "x": 737,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        },
+        {
+          "label": "练习模式",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 839.6,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        },
+        {
+          "label": "错题重练",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 942.2,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        }
+      ],
+      "actionsNote": "待 M1 接通",
+      "steps": 0,
+      "stepNums": [],
+      "slot": null,
+      "slotArrow": null,
+      "slotCopy": null,
+      "arrowCopyOverlap": null,
+      "cartCss": {
+        "w": "132px",
+        "h": "88px",
+        "stageW": "264px",
+        "stageH": "176px",
+        "gripW": "34px",
+        "stageGripW": "68px",
+        "boxShadow": "rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.38) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px",
+        "topBand": "100% 6px, 100% 100%",
+        "stickerInset": [
+          "10px",
+          "12px",
+          "34px"
+        ]
+      },
+      "selected": "mcu-a",
+      "rackCartStates": [
+        {
+          "i": 0,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(64, 86, 96) 0%, rgb(",
+          "isSelected": "true"
+        },
+        {
+          "i": 1,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        },
+        {
+          "i": 2,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        }
+      ],
+      "ariaSelected": [
+        "true",
+        "false",
+        "false"
+      ],
+      "activeDescendant": "cart-opt-0",
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 108.5,
+          "y": 949.8,
+          "w": 118,
+          "h": 19.2,
+          "right": 226.5,
+          "bottom": 969
+        },
+        "hintDisplay": "block",
+        "silkscreen": {
+          "x": 1288.7,
+          "y": 952.2,
+          "w": 127.3,
+          "h": 14.4,
+          "right": 1416,
+          "bottom": 966.6
+        },
+        "silkDisplay": "block",
+        "gap": 1062.2,
+        "silkRightInset": 24
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          174.890625,
+          940.8125,
+          590.34375,
+          841.625
+        ],
+        "allUnderViewport": true
+      },
+      "errors": []
+    },
+    "second": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440,
+        "scrollH": 980,
+        "clientH": 980,
+        "needsVerticalScroll": false
+      },
+      "rack": {
+        "width": 232,
+        "display": "flex",
+        "flexBasis": "232px",
+        "is": "rack",
+        "background": "rgb(10, 15, 18)",
+        "rail": "none"
+      },
+      "rackBodyScroll": {
+        "scrollW": 199,
+        "clientW": 199
+      },
+      "gauge": {
+        "x": 737,
+        "y": 109,
+        "w": 642,
+        "h": 65.9,
+        "right": 1379,
+        "bottom": 174.9
+      },
+      "screen": {
+        "x": 698,
+        "y": 74,
+        "w": 720,
+        "h": 844.8,
+        "right": 1418,
+        "bottom": 918.8
+      },
+      "screenRatio": 86.2,
+      "stageCartCount": 1,
+      "rackCartCount": 3,
+      "stageCart": {
+        "x": 737,
+        "y": 414.3,
+        "w": 264,
+        "h": 176,
+        "right": 1001,
+        "bottom": 590.3
+      },
+      "stageCartTitle": "卷 B · 中断与定时",
+      "detailHead": "当前卡带02 / 03",
+      "spec": {
+        "x": 1029,
+        "y": 393.4,
+        "w": 350,
+        "h": 218,
+        "right": 1379,
+        "bottom": 611.3
+      },
+      "specRows": 5,
+      "specValues": [
+        "32题",
+        "60分钟",
+        "100分",
+        "—",
+        "0题"
+      ],
+      "detailGap": 28,
+      "actions": {
+        "x": 737,
+        "y": 786.6,
+        "w": 642,
+        "h": 55,
+        "right": 1379,
+        "bottom": 841.6
+      },
+      "buttons": [
+        {
+          "label": "开始考试",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(63, 111, 122)",
+          "rect": {
+            "x": 737,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        },
+        {
+          "label": "练习模式",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 839.6,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        },
+        {
+          "label": "错题重练",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 942.2,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        }
+      ],
+      "actionsNote": "待 M1 接通",
+      "steps": 0,
+      "stepNums": [],
+      "slot": null,
+      "slotArrow": null,
+      "slotCopy": null,
+      "arrowCopyOverlap": null,
+      "cartCss": {
+        "w": "132px",
+        "h": "88px",
+        "stageW": "264px",
+        "stageH": "176px",
+        "gripW": "34px",
+        "stageGripW": "68px",
+        "boxShadow": "rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.38) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px",
+        "topBand": "100% 6px, 100% 100%",
+        "stickerInset": [
+          "10px",
+          "12px",
+          "34px"
+        ]
+      },
+      "selected": "mcu-b",
+      "rackCartStates": [
+        {
+          "i": 0,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        },
+        {
+          "i": 1,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(64, 86, 96) 0%, rgb(",
+          "isSelected": "true"
+        },
+        {
+          "i": 2,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        }
+      ],
+      "ariaSelected": [
+        "false",
+        "true",
+        "false"
+      ],
+      "activeDescendant": "cart-opt-1",
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 108.5,
+          "y": 949.8,
+          "w": 118,
+          "h": 19.2,
+          "right": 226.5,
+          "bottom": 969
+        },
+        "hintDisplay": "block",
+        "silkscreen": {
+          "x": 1288.7,
+          "y": 952.2,
+          "w": 127.3,
+          "h": 14.4,
+          "right": 1416,
+          "bottom": 966.6
+        },
+        "silkDisplay": "block",
+        "gap": 1062.2,
+        "silkRightInset": 24
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          174.890625,
+          940.8125,
+          590.34375,
+          841.625
+        ],
+        "allUnderViewport": true
+      },
+      "errors": []
+    },
+    "reloaded": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440,
+        "scrollH": 980,
+        "clientH": 980,
+        "needsVerticalScroll": false
+      },
+      "rack": {
+        "width": 232,
+        "display": "flex",
+        "flexBasis": "232px",
+        "is": "rack",
+        "background": "rgb(10, 15, 18)",
+        "rail": "none"
+      },
+      "rackBodyScroll": {
+        "scrollW": 199,
+        "clientW": 199
+      },
+      "gauge": {
+        "x": 737,
+        "y": 109,
+        "w": 642,
+        "h": 65.9,
+        "right": 1379,
+        "bottom": 174.9
+      },
+      "screen": {
+        "x": 698,
+        "y": 74,
+        "w": 720,
+        "h": 844.8,
+        "right": 1418,
+        "bottom": 918.8
+      },
+      "screenRatio": 86.2,
+      "stageCartCount": 1,
+      "rackCartCount": 3,
+      "stageCart": {
+        "x": 737,
+        "y": 414.3,
+        "w": 264,
+        "h": 176,
+        "right": 1001,
+        "bottom": 590.3
+      },
+      "stageCartTitle": "卷 B · 中断与定时",
+      "detailHead": "当前卡带02 / 03",
+      "spec": {
+        "x": 1029,
+        "y": 393.4,
+        "w": 350,
+        "h": 218,
+        "right": 1379,
+        "bottom": 611.3
+      },
+      "specRows": 5,
+      "specValues": [
+        "32题",
+        "60分钟",
+        "100分",
+        "—",
+        "0题"
+      ],
+      "detailGap": 28,
+      "actions": {
+        "x": 737,
+        "y": 786.6,
+        "w": 642,
+        "h": 55,
+        "right": 1379,
+        "bottom": 841.6
+      },
+      "buttons": [
+        {
+          "label": "开始考试",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(63, 111, 122)",
+          "rect": {
+            "x": 737,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        },
+        {
+          "label": "练习模式",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 839.6,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        },
+        {
+          "label": "错题重练",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 942.2,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        }
+      ],
+      "actionsNote": "待 M1 接通",
+      "steps": 0,
+      "stepNums": [],
+      "slot": null,
+      "slotArrow": null,
+      "slotCopy": null,
+      "arrowCopyOverlap": null,
+      "cartCss": {
+        "w": "132px",
+        "h": "88px",
+        "stageW": "264px",
+        "stageH": "176px",
+        "gripW": "34px",
+        "stageGripW": "68px",
+        "boxShadow": "rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.38) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px",
+        "topBand": "100% 6px, 100% 100%",
+        "stickerInset": [
+          "10px",
+          "12px",
+          "34px"
+        ]
+      },
+      "selected": "mcu-b",
+      "rackCartStates": [
+        {
+          "i": 0,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        },
+        {
+          "i": 1,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(64, 86, 96) 0%, rgb(",
+          "isSelected": "true"
+        },
+        {
+          "i": 2,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        }
+      ],
+      "ariaSelected": [
+        "false",
+        "true",
+        "false"
+      ],
+      "activeDescendant": "cart-opt-1",
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 108.5,
+          "y": 949.8,
+          "w": 118,
+          "h": 19.2,
+          "right": 226.5,
+          "bottom": 969
+        },
+        "hintDisplay": "block",
+        "silkscreen": {
+          "x": 1288.7,
+          "y": 952.2,
+          "w": 127.3,
+          "h": 14.4,
+          "right": 1416,
+          "bottom": 966.6
+        },
+        "silkDisplay": "block",
+        "gap": 1062.2,
+        "silkRightInset": 24
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          174.890625,
+          940.8125,
+          590.34375,
+          841.625
+        ],
+        "allUnderViewport": true
+      },
+      "errors": []
+    },
+    "keyup": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440,
+        "scrollH": 980,
+        "clientH": 980,
+        "needsVerticalScroll": false
+      },
+      "rack": {
+        "width": 232,
+        "display": "flex",
+        "flexBasis": "232px",
+        "is": "rack",
+        "background": "rgb(10, 15, 18)",
+        "rail": "none"
+      },
+      "rackBodyScroll": {
+        "scrollW": 199,
+        "clientW": 199
+      },
+      "gauge": {
+        "x": 737,
+        "y": 109,
+        "w": 642,
+        "h": 65.9,
+        "right": 1379,
+        "bottom": 174.9
+      },
+      "screen": {
+        "x": 698,
+        "y": 74,
+        "w": 720,
+        "h": 844.8,
+        "right": 1418,
+        "bottom": 918.8
+      },
+      "screenRatio": 86.2,
+      "stageCartCount": 1,
+      "rackCartCount": 3,
+      "stageCart": {
+        "x": 737,
+        "y": 414.3,
+        "w": 264,
+        "h": 176,
+        "right": 1001,
+        "bottom": 590.3
+      },
+      "stageCartTitle": "卷 A · 基础覆盖",
+      "detailHead": "当前卡带01 / 03",
+      "spec": {
+        "x": 1029,
+        "y": 393.4,
+        "w": 350,
+        "h": 218,
+        "right": 1379,
+        "bottom": 611.3
+      },
+      "specRows": 5,
+      "specValues": [
+        "48题",
+        "45分钟",
+        "100分",
+        "82分",
+        "7题"
+      ],
+      "detailGap": 28,
+      "actions": {
+        "x": 737,
+        "y": 786.6,
+        "w": 642,
+        "h": 55,
+        "right": 1379,
+        "bottom": 841.6
+      },
+      "buttons": [
+        {
+          "label": "开始考试",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(63, 111, 122)",
+          "rect": {
+            "x": 737,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        },
+        {
+          "label": "练习模式",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 839.6,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        },
+        {
+          "label": "错题重练",
+          "disabled": true,
+          "cursor": "not-allowed",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 942.2,
+            "y": 805.6,
+            "w": 92.6,
+            "h": 36
+          }
+        }
+      ],
+      "actionsNote": "待 M1 接通",
+      "steps": 0,
+      "stepNums": [],
+      "slot": null,
+      "slotArrow": null,
+      "slotCopy": null,
+      "arrowCopyOverlap": null,
+      "cartCss": {
+        "w": "132px",
+        "h": "88px",
+        "stageW": "264px",
+        "stageH": "176px",
+        "gripW": "34px",
+        "stageGripW": "68px",
+        "boxShadow": "rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.38) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.55) 0px 1px 2px 0px",
+        "topBand": "100% 6px, 100% 100%",
+        "stickerInset": [
+          "10px",
+          "12px",
+          "34px"
+        ]
+      },
+      "selected": "mcu-a",
+      "rackCartStates": [
+        {
+          "i": 0,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(64, 86, 96) 0%, rgb(",
+          "isSelected": "true"
+        },
+        {
+          "i": 1,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        },
+        {
+          "i": 2,
+          "opacity": "1",
+          "anim": "cart-in 0.22s running both",
+          "bg": "linear-gradient(150deg, rgb(53, 71, 79) 0%, rgb(",
+          "isSelected": "false"
+        }
+      ],
+      "ariaSelected": [
+        "true",
+        "false",
+        "false"
+      ],
+      "activeDescendant": "cart-opt-0",
+      "listbox": "listbox",
+      "foot": {
+        "hint": {
+          "x": 108.5,
+          "y": 949.8,
+          "w": 118,
+          "h": 19.2,
+          "right": 226.5,
+          "bottom": 969
+        },
+        "hintDisplay": "block",
+        "silkscreen": {
+          "x": 1288.7,
+          "y": 952.2,
+          "w": 127.3,
+          "h": 14.4,
+          "right": 1416,
+          "bottom": 966.6
+        },
+        "silkDisplay": "block",
+        "gap": 1062.2,
+        "silkRightInset": 24
+      },
+      "firstScreenAllVisible": {
+        "bottoms": [
+          174.890625,
+          940.8125,
+          590.34375,
+          841.625
+        ],
+        "allUnderViewport": true
+      },
+      "errors": []
+    },
+    "exceptions": []
+  }
+}

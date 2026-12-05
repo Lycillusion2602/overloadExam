@@ -1,0 +1,2075 @@
+{
+  "1440x980": {
+    "empty": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440,
+        "scrollH": 980,
+        "clientH": 980,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 56,
+        "right": 1440,
+        "bottom": 56
+      },
+      "rail": {
+        "x": 0,
+        "y": 56,
+        "w": 44,
+        "h": 896,
+        "right": 44,
+        "bottom": 952
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 44,
+        "y": 56,
+        "w": 1156,
+        "h": 896,
+        "right": 1200,
+        "bottom": 952
+      },
+      "mainInner": {
+        "x": 282,
+        "y": 88,
+        "w": 680,
+        "h": 832,
+        "right": 962,
+        "bottom": 920
+      },
+      "innerRatio": 84.9,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 1200,
+        "y": 56,
+        "w": 240,
+        "h": 896,
+        "right": 1440,
+        "bottom": 952
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 952,
+        "w": 1440,
+        "h": 28,
+        "right": 1440,
+        "bottom": 980
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": null,
+        "readings": null,
+        "actions": null,
+        "contentH": null
+      },
+      "cartTitle": null,
+      "cartMeta": null,
+      "readings": [],
+      "rows": [],
+      "answerText": "0 / 0",
+      "answerCells": 0,
+      "clock": "—",
+      "recent": "暂无记录",
+      "drawerBtn": "答题卡 0/0",
+      "drawerOpen": null,
+      "primaryCount": 0,
+      "secondaryCount": 2,
+      "linkCount": 0,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 207,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 3,
+      "stepH": 56,
+      "shadows": [],
+      "railEmptyWidth": 44
+    },
+    "loaded": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440,
+        "scrollH": 980,
+        "clientH": 980,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 56,
+        "right": 1440,
+        "bottom": 56
+      },
+      "rail": {
+        "x": 0,
+        "y": 56,
+        "w": 200,
+        "h": 896,
+        "right": 200,
+        "bottom": 952
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 200,
+        "y": 56,
+        "w": 1000,
+        "h": 896,
+        "right": 1200,
+        "bottom": 952
+      },
+      "mainInner": {
+        "x": 360,
+        "y": 88,
+        "w": 680,
+        "h": 832,
+        "right": 1040,
+        "bottom": 920
+      },
+      "innerRatio": 84.9,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 1200,
+        "y": 56,
+        "w": 240,
+        "h": 896,
+        "right": 1440,
+        "bottom": 952
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 952,
+        "w": 1440,
+        "h": 28,
+        "right": 1440,
+        "bottom": 980
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": {
+          "x": 360,
+          "y": 367.3,
+          "w": 680,
+          "h": 55.5,
+          "right": 1040,
+          "bottom": 422.8
+        },
+        "readings": {
+          "x": 360,
+          "y": 446.8,
+          "w": 680,
+          "h": 105,
+          "right": 1040,
+          "bottom": 551.8
+        },
+        "actions": {
+          "x": 360,
+          "y": 575.8,
+          "w": 680,
+          "h": 65,
+          "right": 1040,
+          "bottom": 640.8
+        },
+        "contentTop": 367.3,
+        "contentBottom": 640.8,
+        "contentH": 273.5
+      },
+      "cartTitle": "卷 A · 基础覆盖",
+      "cartMeta": "单片机 · 48 题 · 90 分钟",
+      "readings": [
+        {
+          "num": "48",
+          "label": "题目",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "90",
+          "label": "分钟",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "100",
+          "label": "满分",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "82",
+          "label": "上次",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        }
+      ],
+      "rows": [
+        {
+          "num": "01",
+          "name": "卷 A · 基础覆盖",
+          "meta": "单片机 · 48 题 · 90 分钟",
+          "selected": "true",
+          "h": 56,
+          "bg": "rgb(252, 243, 232)",
+          "borderLeft": "2px rgb(46, 95, 102)"
+        },
+        {
+          "num": "02",
+          "name": "卷 B · 中断与定时",
+          "meta": "单片机 · 32 题 · 60 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        },
+        {
+          "num": "03",
+          "name": "卷 C · 综合模拟",
+          "meta": "单片机 · 40 题 · 45 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        }
+      ],
+      "answerText": "0 / 48",
+      "answerCells": 48,
+      "clock": "90:00",
+      "recent": "82 分 · 12-07",
+      "drawerBtn": "答题卡 0/48",
+      "drawerOpen": null,
+      "primaryCount": 1,
+      "secondaryCount": 3,
+      "linkCount": 1,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "color": "rgb(252, 243, 232)",
+          "border": "rgb(46, 95, 102)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 207,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 0,
+      "stepH": null,
+      "shadows": [],
+      "railEmptyWidth": null
+    },
+    "drawer": null,
+    "second": {
+      "viewport": [
+        1440,
+        980
+      ],
+      "scroll": {
+        "scrollW": 1440,
+        "clientW": 1440,
+        "scrollH": 980,
+        "clientH": 980,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 56,
+        "right": 1440,
+        "bottom": 56
+      },
+      "rail": {
+        "x": 0,
+        "y": 56,
+        "w": 200,
+        "h": 896,
+        "right": 200,
+        "bottom": 952
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 200,
+        "y": 56,
+        "w": 1000,
+        "h": 896,
+        "right": 1200,
+        "bottom": 952
+      },
+      "mainInner": {
+        "x": 360,
+        "y": 88,
+        "w": 680,
+        "h": 832,
+        "right": 1040,
+        "bottom": 920
+      },
+      "innerRatio": 84.9,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 1200,
+        "y": 56,
+        "w": 240,
+        "h": 896,
+        "right": 1440,
+        "bottom": 952
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 952,
+        "w": 1440,
+        "h": 28,
+        "right": 1440,
+        "bottom": 980
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": {
+          "x": 360,
+          "y": 367.3,
+          "w": 680,
+          "h": 55.5,
+          "right": 1040,
+          "bottom": 422.8
+        },
+        "readings": {
+          "x": 360,
+          "y": 446.8,
+          "w": 680,
+          "h": 105,
+          "right": 1040,
+          "bottom": 551.8
+        },
+        "actions": {
+          "x": 360,
+          "y": 575.8,
+          "w": 680,
+          "h": 65,
+          "right": 1040,
+          "bottom": 640.8
+        },
+        "contentTop": 367.3,
+        "contentBottom": 640.8,
+        "contentH": 273.5
+      },
+      "cartTitle": "卷 B · 中断与定时",
+      "cartMeta": "单片机 · 32 题 · 60 分钟",
+      "readings": [
+        {
+          "num": "32",
+          "label": "题目",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "60",
+          "label": "分钟",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "100",
+          "label": "满分",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "—",
+          "label": "上次",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        }
+      ],
+      "rows": [
+        {
+          "num": "01",
+          "name": "卷 A · 基础覆盖",
+          "meta": "单片机 · 48 题 · 90 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        },
+        {
+          "num": "02",
+          "name": "卷 B · 中断与定时",
+          "meta": "单片机 · 32 题 · 60 分钟",
+          "selected": "true",
+          "h": 56,
+          "bg": "rgb(252, 243, 232)",
+          "borderLeft": "2px rgb(46, 95, 102)"
+        },
+        {
+          "num": "03",
+          "name": "卷 C · 综合模拟",
+          "meta": "单片机 · 40 题 · 45 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        }
+      ],
+      "answerText": "0 / 32",
+      "answerCells": 32,
+      "clock": "60:00",
+      "recent": "暂无记录",
+      "drawerBtn": "答题卡 0/32",
+      "drawerOpen": null,
+      "primaryCount": 1,
+      "secondaryCount": 3,
+      "linkCount": 1,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "color": "rgb(252, 243, 232)",
+          "border": "rgb(46, 95, 102)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 207,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 0,
+      "stepH": null,
+      "shadows": [],
+      "railEmptyWidth": null
+    }
+  },
+  "768x1024": {
+    "empty": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "scroll": {
+        "scrollW": 768,
+        "clientW": 768,
+        "scrollH": 1024,
+        "clientH": 1024,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 48,
+        "right": 768,
+        "bottom": 48
+      },
+      "rail": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 0,
+        "y": 48,
+        "w": 768,
+        "h": 948,
+        "right": 768,
+        "bottom": 996
+      },
+      "mainInner": {
+        "x": 24,
+        "y": 72,
+        "w": 720,
+        "h": 900,
+        "right": 744,
+        "bottom": 972
+      },
+      "innerRatio": 87.9,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 0,
+        "y": 996,
+        "w": 768,
+        "h": 368,
+        "right": 768,
+        "bottom": 1364
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 996,
+        "w": 768,
+        "h": 28,
+        "right": 768,
+        "bottom": 1024
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": null,
+        "readings": null,
+        "actions": null,
+        "contentH": null
+      },
+      "cartTitle": null,
+      "cartMeta": null,
+      "readings": [],
+      "rows": [],
+      "answerText": "0 / 0",
+      "answerCells": 0,
+      "clock": "—",
+      "recent": "暂无记录",
+      "drawerBtn": "答题卡 0/0",
+      "drawerOpen": null,
+      "primaryCount": 0,
+      "secondaryCount": 2,
+      "linkCount": 0,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 720,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 3,
+      "stepH": 68.5,
+      "shadows": [],
+      "railEmptyWidth": 0
+    },
+    "loaded": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "scroll": {
+        "scrollW": 768,
+        "clientW": 768,
+        "scrollH": 1024,
+        "clientH": 1024,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 48,
+        "right": 768,
+        "bottom": 48
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 768,
+        "h": 76,
+        "right": 768,
+        "bottom": 124
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 0,
+        "y": 124,
+        "w": 768,
+        "h": 872,
+        "right": 768,
+        "bottom": 996
+      },
+      "mainInner": {
+        "x": 24,
+        "y": 148,
+        "w": 720,
+        "h": 824,
+        "right": 744,
+        "bottom": 972
+      },
+      "innerRatio": 80.5,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 0,
+        "y": 996,
+        "w": 768,
+        "h": 540,
+        "right": 768,
+        "bottom": 1536
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 996,
+        "w": 768,
+        "h": 28,
+        "right": 768,
+        "bottom": 1024
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": {
+          "x": 24,
+          "y": 423.3,
+          "w": 720,
+          "h": 55.5,
+          "right": 744,
+          "bottom": 478.8
+        },
+        "readings": {
+          "x": 24,
+          "y": 502.8,
+          "w": 720,
+          "h": 105,
+          "right": 744,
+          "bottom": 607.8
+        },
+        "actions": {
+          "x": 24,
+          "y": 631.8,
+          "w": 720,
+          "h": 65,
+          "right": 744,
+          "bottom": 696.8
+        },
+        "contentTop": 423.3,
+        "contentBottom": 696.8,
+        "contentH": 273.5
+      },
+      "cartTitle": "卷 A · 基础覆盖",
+      "cartMeta": "单片机 · 48 题 · 90 分钟",
+      "readings": [
+        {
+          "num": "48",
+          "label": "题目",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "90",
+          "label": "分钟",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "100",
+          "label": "满分",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "82",
+          "label": "上次",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        }
+      ],
+      "rows": [
+        {
+          "num": "01",
+          "name": "卷 A · 基础覆盖",
+          "meta": "单片机 · 48 题 · 90 分钟",
+          "selected": "true",
+          "h": 56,
+          "bg": "rgb(252, 243, 232)",
+          "borderLeft": "2px rgb(46, 95, 102)"
+        },
+        {
+          "num": "02",
+          "name": "卷 B · 中断与定时",
+          "meta": "单片机 · 32 题 · 60 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        },
+        {
+          "num": "03",
+          "name": "卷 C · 综合模拟",
+          "meta": "单片机 · 40 题 · 45 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        }
+      ],
+      "answerText": "0 / 48",
+      "answerCells": 48,
+      "clock": "90:00",
+      "recent": "82 分 · 12-07",
+      "drawerBtn": "答题卡 0/48",
+      "drawerOpen": null,
+      "primaryCount": 1,
+      "secondaryCount": 3,
+      "linkCount": 1,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "color": "rgb(252, 243, 232)",
+          "border": "rgb(46, 95, 102)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 720,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 0,
+      "stepH": null,
+      "shadows": [],
+      "railEmptyWidth": null
+    },
+    "drawer": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "scroll": {
+        "scrollW": 768,
+        "clientW": 768,
+        "scrollH": 1024,
+        "clientH": 1024,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 48,
+        "right": 768,
+        "bottom": 48
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 768,
+        "h": 76,
+        "right": 768,
+        "bottom": 124
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 0,
+        "y": 124,
+        "w": 768,
+        "h": 872,
+        "right": 768,
+        "bottom": 996
+      },
+      "mainInner": {
+        "x": 24,
+        "y": 148,
+        "w": 720,
+        "h": 824,
+        "right": 744,
+        "bottom": 972
+      },
+      "innerRatio": 80.5,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 0,
+        "y": 456,
+        "w": 768,
+        "h": 540,
+        "right": 768,
+        "bottom": 996
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 996,
+        "w": 768,
+        "h": 28,
+        "right": 768,
+        "bottom": 1024
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": {
+          "x": 24,
+          "y": 423.3,
+          "w": 720,
+          "h": 55.5,
+          "right": 744,
+          "bottom": 478.8
+        },
+        "readings": {
+          "x": 24,
+          "y": 502.8,
+          "w": 720,
+          "h": 105,
+          "right": 744,
+          "bottom": 607.8
+        },
+        "actions": {
+          "x": 24,
+          "y": 631.8,
+          "w": 720,
+          "h": 65,
+          "right": 744,
+          "bottom": 696.8
+        },
+        "contentTop": 423.3,
+        "contentBottom": 696.8,
+        "contentH": 273.5
+      },
+      "cartTitle": "卷 A · 基础覆盖",
+      "cartMeta": "单片机 · 48 题 · 90 分钟",
+      "readings": [
+        {
+          "num": "48",
+          "label": "题目",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "90",
+          "label": "分钟",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "100",
+          "label": "满分",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "82",
+          "label": "上次",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        }
+      ],
+      "rows": [
+        {
+          "num": "01",
+          "name": "卷 A · 基础覆盖",
+          "meta": "单片机 · 48 题 · 90 分钟",
+          "selected": "true",
+          "h": 56,
+          "bg": "rgb(252, 243, 232)",
+          "borderLeft": "2px rgb(46, 95, 102)"
+        },
+        {
+          "num": "02",
+          "name": "卷 B · 中断与定时",
+          "meta": "单片机 · 32 题 · 60 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        },
+        {
+          "num": "03",
+          "name": "卷 C · 综合模拟",
+          "meta": "单片机 · 40 题 · 45 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        }
+      ],
+      "answerText": "0 / 48",
+      "answerCells": 48,
+      "clock": "90:00",
+      "recent": "82 分 · 12-07",
+      "drawerBtn": "答题卡 0/48",
+      "drawerOpen": "open",
+      "primaryCount": 1,
+      "secondaryCount": 3,
+      "linkCount": 1,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "color": "rgb(252, 243, 232)",
+          "border": "rgb(46, 95, 102)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 720,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 0,
+      "stepH": null,
+      "shadows": [],
+      "railEmptyWidth": null
+    },
+    "second": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "scroll": {
+        "scrollW": 768,
+        "clientW": 768,
+        "scrollH": 1024,
+        "clientH": 1024,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 48,
+        "right": 768,
+        "bottom": 48
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 768,
+        "h": 76,
+        "right": 768,
+        "bottom": 124
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 0,
+        "y": 124,
+        "w": 768,
+        "h": 872,
+        "right": 768,
+        "bottom": 996
+      },
+      "mainInner": {
+        "x": 24,
+        "y": 148,
+        "w": 720,
+        "h": 824,
+        "right": 744,
+        "bottom": 972
+      },
+      "innerRatio": 80.5,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 0,
+        "y": 996,
+        "w": 768,
+        "h": 496,
+        "right": 768,
+        "bottom": 1492
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 996,
+        "w": 768,
+        "h": 28,
+        "right": 768,
+        "bottom": 1024
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": {
+          "x": 24,
+          "y": 423.3,
+          "w": 720,
+          "h": 55.5,
+          "right": 744,
+          "bottom": 478.8
+        },
+        "readings": {
+          "x": 24,
+          "y": 502.8,
+          "w": 720,
+          "h": 105,
+          "right": 744,
+          "bottom": 607.8
+        },
+        "actions": {
+          "x": 24,
+          "y": 631.8,
+          "w": 720,
+          "h": 65,
+          "right": 744,
+          "bottom": 696.8
+        },
+        "contentTop": 423.3,
+        "contentBottom": 696.8,
+        "contentH": 273.5
+      },
+      "cartTitle": "卷 B · 中断与定时",
+      "cartMeta": "单片机 · 32 题 · 60 分钟",
+      "readings": [
+        {
+          "num": "32",
+          "label": "题目",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "60",
+          "label": "分钟",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "100",
+          "label": "满分",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "—",
+          "label": "上次",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        }
+      ],
+      "rows": [
+        {
+          "num": "01",
+          "name": "卷 A · 基础覆盖",
+          "meta": "单片机 · 48 题 · 90 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        },
+        {
+          "num": "02",
+          "name": "卷 B · 中断与定时",
+          "meta": "单片机 · 32 题 · 60 分钟",
+          "selected": "true",
+          "h": 56,
+          "bg": "rgb(252, 243, 232)",
+          "borderLeft": "2px rgb(46, 95, 102)"
+        },
+        {
+          "num": "03",
+          "name": "卷 C · 综合模拟",
+          "meta": "单片机 · 40 题 · 45 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        }
+      ],
+      "answerText": "0 / 32",
+      "answerCells": 32,
+      "clock": "60:00",
+      "recent": "暂无记录",
+      "drawerBtn": "答题卡 0/32",
+      "drawerOpen": null,
+      "primaryCount": 1,
+      "secondaryCount": 3,
+      "linkCount": 1,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "color": "rgb(252, 243, 232)",
+          "border": "rgb(46, 95, 102)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 720,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 0,
+      "stepH": null,
+      "shadows": [],
+      "railEmptyWidth": null
+    }
+  },
+  "390x844": {
+    "empty": {
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll": {
+        "scrollW": 390,
+        "clientW": 390,
+        "scrollH": 844,
+        "clientH": 844,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 48,
+        "right": 390,
+        "bottom": 48
+      },
+      "rail": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 0,
+        "y": 48,
+        "w": 390,
+        "h": 768,
+        "right": 390,
+        "bottom": 816
+      },
+      "mainInner": {
+        "x": 24,
+        "y": 72,
+        "w": 342,
+        "h": 720,
+        "right": 366,
+        "bottom": 792
+      },
+      "innerRatio": 85.3,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 0,
+        "y": 816,
+        "w": 390,
+        "h": 368,
+        "right": 390,
+        "bottom": 1184
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 816,
+        "w": 390,
+        "h": 28,
+        "right": 390,
+        "bottom": 844
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": null,
+        "readings": null,
+        "actions": null,
+        "contentH": null
+      },
+      "cartTitle": null,
+      "cartMeta": null,
+      "readings": [],
+      "rows": [],
+      "answerText": "0 / 0",
+      "answerCells": 0,
+      "clock": "—",
+      "recent": "暂无记录",
+      "drawerBtn": "答题卡 0/0",
+      "drawerOpen": null,
+      "primaryCount": 0,
+      "secondaryCount": 2,
+      "linkCount": 0,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 342,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 3,
+      "stepH": 88,
+      "shadows": [],
+      "railEmptyWidth": 0
+    },
+    "loaded": {
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll": {
+        "scrollW": 390,
+        "clientW": 390,
+        "scrollH": 844,
+        "clientH": 844,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 48,
+        "right": 390,
+        "bottom": 48
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 390,
+        "h": 76,
+        "right": 390,
+        "bottom": 124
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 0,
+        "y": 124,
+        "w": 390,
+        "h": 692,
+        "right": 390,
+        "bottom": 816
+      },
+      "mainInner": {
+        "x": 24,
+        "y": 148,
+        "w": 342,
+        "h": 644,
+        "right": 366,
+        "bottom": 792
+      },
+      "innerRatio": 76.3,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 0,
+        "y": 816,
+        "w": 390,
+        "h": 540,
+        "right": 390,
+        "bottom": 1356
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 816,
+        "w": 390,
+        "h": 28,
+        "right": 390,
+        "bottom": 844
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": {
+          "x": 24,
+          "y": 333.3,
+          "w": 342,
+          "h": 55.5,
+          "right": 366,
+          "bottom": 388.8
+        },
+        "readings": {
+          "x": 24,
+          "y": 412.8,
+          "w": 342,
+          "h": 105,
+          "right": 366,
+          "bottom": 517.8
+        },
+        "actions": {
+          "x": 24,
+          "y": 541.8,
+          "w": 342,
+          "h": 65,
+          "right": 366,
+          "bottom": 606.8
+        },
+        "contentTop": 333.3,
+        "contentBottom": 606.8,
+        "contentH": 273.5
+      },
+      "cartTitle": "卷 A · 基础覆盖",
+      "cartMeta": "单片机 · 48 题 · 90 分钟",
+      "readings": [
+        {
+          "num": "48",
+          "label": "题目",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "90",
+          "label": "分钟",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "100",
+          "label": "满分",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "82",
+          "label": "上次",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        }
+      ],
+      "rows": [
+        {
+          "num": "01",
+          "name": "卷 A · 基础覆盖",
+          "meta": "单片机 · 48 题 · 90 分钟",
+          "selected": "true",
+          "h": 56,
+          "bg": "rgb(252, 243, 232)",
+          "borderLeft": "2px rgb(46, 95, 102)"
+        },
+        {
+          "num": "02",
+          "name": "卷 B · 中断与定时",
+          "meta": "单片机 · 32 题 · 60 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        },
+        {
+          "num": "03",
+          "name": "卷 C · 综合模拟",
+          "meta": "单片机 · 40 题 · 45 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        }
+      ],
+      "answerText": "0 / 48",
+      "answerCells": 48,
+      "clock": "90:00",
+      "recent": "82 分 · 12-07",
+      "drawerBtn": "答题卡 0/48",
+      "drawerOpen": null,
+      "primaryCount": 1,
+      "secondaryCount": 3,
+      "linkCount": 1,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "color": "rgb(252, 243, 232)",
+          "border": "rgb(46, 95, 102)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 342,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 0,
+      "stepH": null,
+      "shadows": [],
+      "railEmptyWidth": null
+    },
+    "drawer": {
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll": {
+        "scrollW": 390,
+        "clientW": 390,
+        "scrollH": 844,
+        "clientH": 844,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 48,
+        "right": 390,
+        "bottom": 48
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 390,
+        "h": 76,
+        "right": 390,
+        "bottom": 124
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 0,
+        "y": 124,
+        "w": 390,
+        "h": 692,
+        "right": 390,
+        "bottom": 816
+      },
+      "mainInner": {
+        "x": 24,
+        "y": 148,
+        "w": 342,
+        "h": 644,
+        "right": 366,
+        "bottom": 792
+      },
+      "innerRatio": 76.3,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 0,
+        "y": 276,
+        "w": 390,
+        "h": 540,
+        "right": 390,
+        "bottom": 816
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 816,
+        "w": 390,
+        "h": 28,
+        "right": 390,
+        "bottom": 844
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": {
+          "x": 24,
+          "y": 333.3,
+          "w": 342,
+          "h": 55.5,
+          "right": 366,
+          "bottom": 388.8
+        },
+        "readings": {
+          "x": 24,
+          "y": 412.8,
+          "w": 342,
+          "h": 105,
+          "right": 366,
+          "bottom": 517.8
+        },
+        "actions": {
+          "x": 24,
+          "y": 541.8,
+          "w": 342,
+          "h": 65,
+          "right": 366,
+          "bottom": 606.8
+        },
+        "contentTop": 333.3,
+        "contentBottom": 606.8,
+        "contentH": 273.5
+      },
+      "cartTitle": "卷 A · 基础覆盖",
+      "cartMeta": "单片机 · 48 题 · 90 分钟",
+      "readings": [
+        {
+          "num": "48",
+          "label": "题目",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "90",
+          "label": "分钟",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "100",
+          "label": "满分",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "82",
+          "label": "上次",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        }
+      ],
+      "rows": [
+        {
+          "num": "01",
+          "name": "卷 A · 基础覆盖",
+          "meta": "单片机 · 48 题 · 90 分钟",
+          "selected": "true",
+          "h": 56,
+          "bg": "rgb(252, 243, 232)",
+          "borderLeft": "2px rgb(46, 95, 102)"
+        },
+        {
+          "num": "02",
+          "name": "卷 B · 中断与定时",
+          "meta": "单片机 · 32 题 · 60 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        },
+        {
+          "num": "03",
+          "name": "卷 C · 综合模拟",
+          "meta": "单片机 · 40 题 · 45 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        }
+      ],
+      "answerText": "0 / 48",
+      "answerCells": 48,
+      "clock": "90:00",
+      "recent": "82 分 · 12-07",
+      "drawerBtn": "答题卡 0/48",
+      "drawerOpen": "open",
+      "primaryCount": 1,
+      "secondaryCount": 3,
+      "linkCount": 1,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "color": "rgb(252, 243, 232)",
+          "border": "rgb(46, 95, 102)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 342,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 0,
+      "stepH": null,
+      "shadows": [],
+      "railEmptyWidth": null
+    },
+    "second": {
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll": {
+        "scrollW": 390,
+        "clientW": 390,
+        "scrollH": 844,
+        "clientH": 844,
+        "overflowX": false
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 48,
+        "right": 390,
+        "bottom": 48
+      },
+      "rail": {
+        "x": 0,
+        "y": 48,
+        "w": 390,
+        "h": 76,
+        "right": 390,
+        "bottom": 124
+      },
+      "railBg": "rgb(239, 216, 190)",
+      "main": {
+        "x": 0,
+        "y": 124,
+        "w": 390,
+        "h": 692,
+        "right": 390,
+        "bottom": 816
+      },
+      "mainInner": {
+        "x": 24,
+        "y": 148,
+        "w": 342,
+        "h": 644,
+        "right": 366,
+        "bottom": 792
+      },
+      "innerRatio": 76.3,
+      "mainBg": "rgb(247, 225, 203)",
+      "sheet": {
+        "x": 0,
+        "y": 816,
+        "w": 390,
+        "h": 496,
+        "right": 390,
+        "bottom": 1312
+      },
+      "sheetBg": "rgb(239, 216, 190)",
+      "statusbar": {
+        "x": 0,
+        "y": 816,
+        "w": 390,
+        "h": 28,
+        "right": 390,
+        "bottom": 844
+      },
+      "statusH": "28px",
+      "blocks": {
+        "head": {
+          "x": 24,
+          "y": 333.3,
+          "w": 342,
+          "h": 55.5,
+          "right": 366,
+          "bottom": 388.8
+        },
+        "readings": {
+          "x": 24,
+          "y": 412.8,
+          "w": 342,
+          "h": 105,
+          "right": 366,
+          "bottom": 517.8
+        },
+        "actions": {
+          "x": 24,
+          "y": 541.8,
+          "w": 342,
+          "h": 65,
+          "right": 366,
+          "bottom": 606.8
+        },
+        "contentTop": 333.3,
+        "contentBottom": 606.8,
+        "contentH": 273.5
+      },
+      "cartTitle": "卷 B · 中断与定时",
+      "cartMeta": "单片机 · 32 题 · 60 分钟",
+      "readings": [
+        {
+          "num": "32",
+          "label": "题目",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "60",
+          "label": "分钟",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "100",
+          "label": "满分",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        },
+        {
+          "num": "—",
+          "label": "上次",
+          "numSize": "26px",
+          "fs": "ui-monospace, \"Cascadia Code\", Consolas, \"Courier New\", monospace"
+        }
+      ],
+      "rows": [
+        {
+          "num": "01",
+          "name": "卷 A · 基础覆盖",
+          "meta": "单片机 · 48 题 · 90 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        },
+        {
+          "num": "02",
+          "name": "卷 B · 中断与定时",
+          "meta": "单片机 · 32 题 · 60 分钟",
+          "selected": "true",
+          "h": 56,
+          "bg": "rgb(252, 243, 232)",
+          "borderLeft": "2px rgb(46, 95, 102)"
+        },
+        {
+          "num": "03",
+          "name": "卷 C · 综合模拟",
+          "meta": "单片机 · 40 题 · 45 分钟",
+          "selected": "false",
+          "h": 56,
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderLeft": "2px rgba(0, 0, 0, 0)"
+        }
+      ],
+      "answerText": "0 / 32",
+      "answerCells": 32,
+      "clock": "60:00",
+      "recent": "暂无记录",
+      "drawerBtn": "答题卡 0/32",
+      "drawerOpen": null,
+      "primaryCount": 1,
+      "secondaryCount": 3,
+      "linkCount": 1,
+      "buttons": [
+        {
+          "cls": "btn btn--secondary btn--compact",
+          "label": "插卡",
+          "disabled": false,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 60,
+            "h": 32
+          }
+        },
+        {
+          "cls": "btn btn--primary",
+          "label": "开始考试",
+          "disabled": true,
+          "bg": "rgb(46, 95, 102)",
+          "color": "rgb(252, 243, 232)",
+          "border": "rgb(46, 95, 102)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary",
+          "label": "练习模式",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 106,
+            "h": 40
+          }
+        },
+        {
+          "cls": "btn btn--secondary btn--block",
+          "label": "交卷",
+          "disabled": true,
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(36, 27, 20)",
+          "border": "rgb(36, 27, 20)",
+          "rect": {
+            "w": 342,
+            "h": 40
+          }
+        }
+      ],
+      "steps": 0,
+      "stepH": null,
+      "shadows": [],
+      "railEmptyWidth": null
+    }
+  },
+  "problems": []
+}

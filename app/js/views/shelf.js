@@ -1,18 +1,25 @@
 // ============================================================================
-// views/shelf.js —— 卡槽
-// M0b：仪表条 + 卡仓（左常驻 / 窄屏横滑轨）+ 纯 CSS 卡带 + 真插槽空态。
+// views/shelf.js —— 卡槽（v4 米白工作台）
+//   左 rail  = 卡带索引（两行字 + 序号，不画拟物）
+//   中 main  = 当前选中卡带的卷头 / 读数条 / 操作行（0 卡带换成上机三步）
+//   右 sheet = 答题卡 · 计时 · 交卷 · 最近一次（手机上变底部抽屉）
+// 选中项存 sessionStorage['overload.selectedCartId']，刷新不丢，无有效值取第一张。
 // 仍然只读不写：不进卷、不判分，那是 M1/M2。
 // ============================================================================
 
 import { db } from '../db.js';
 
-/** 小工具：造元素，文本一律走 textContent，卡带里有什么都不怕 */
+const SELECTED_KEY = 'overload.selectedCartId';
+
+/** 造元素：文本一律 textContent，卡带里有什么都不怕 */
 function node(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
   if (text != null) element.textContent = text;
   return element;
 }
+
+const pad2 = (value) => String(value).padStart(2, '0');
 
 /** 题量：只数结构，不做任何业务判断 */
 function countQuestions(data) {
@@ -37,165 +44,239 @@ function cartSubject(record) {
   return data.subject || meta.subject || '';
 }
 
-/** 卷号：卡带自带就用它，没有就按顺序排 A/B/C… */
-function cartVolume(record, index) {
-  const data = record.data || {};
-  const meta = record.meta || {};
-  const own = meta.volume || data.volume || meta.vol || data.vol;
-  if (own != null && String(own).trim() !== '') return String(own).trim();
-  const letter = String.fromCharCode(65 + (index % 26));
-  return index >= 26 ? `${letter}${Math.floor(index / 26)}` : letter;
+function firstNumber(list) {
+  for (const raw of list) {
+    const value = Number(raw);
+    if (raw != null && raw !== '' && Number.isFinite(value)) return value;
+  }
+  return null;
 }
 
 /* --------------------------------------------------------------------------
-   卡带：一个壳 + 受光层（::before）+ 贴纸（::after）+ 握把纹 + 三行字
+   选中项：sessionStorage 里只存一个 id
    -------------------------------------------------------------------------- */
 
-function renderCart(record, index) {
-  const cart = node('div', 'cart');
-  cart.setAttribute('role', 'listitem');
+function readSelection() {
+  try {
+    return sessionStorage.getItem(SELECTED_KEY);
+  } catch {
+    return null;
+  }
+}
 
-  const grip = node('i', 'cart-grip');
-  grip.setAttribute('aria-hidden', 'true');
+function writeSelection(id) {
+  try {
+    if (id) sessionStorage.setItem(SELECTED_KEY, id);
+    else sessionStorage.removeItem(SELECTED_KEY);
+  } catch {
+    /* 存不进去只是"刷新后回第一张"，不值得打扰用户 */
+  }
+}
 
-  const label = node('div', 'cart-label');
-  label.append(node('p', 'cart-vol', `CARTRIDGE / 卷 ${cartVolume(record, index)}`));
-  label.append(node('p', 'cart-name', cartTitle(record)));
+function resolveSelection(list, storedId) {
+  if (storedId && list.some((record) => record && record.id === storedId)) return storedId;
+  return list.length > 0 ? list[0].id : null;
+}
+
+/* --------------------------------------------------------------------------
+   作答记录（字段结构 M2 才定，这里只认常见的几个）
+   -------------------------------------------------------------------------- */
+
+function stampOf(record) {
+  const raw = record && (record.finishedAt || record.at || record.updatedAt || record.startedAt);
+  const value = typeof raw === 'number' ? raw : Date.parse(raw);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function attemptsOf(attempts, cartId) {
+  if (!Array.isArray(attempts) || !cartId) return [];
+  return attempts.filter((record) => record && record.cartId === cartId);
+}
+
+function latestAttempt(attempts, cartId) {
+  const mine = attemptsOf(attempts, cartId);
+  if (mine.length === 0) return null;
+  const sorted = mine.slice().sort((a, b) => stampOf(a) - stampOf(b));
+  return sorted[sorted.length - 1];
+}
+
+function scoreOf(record) {
+  if (!record) return null;
+  const raw = record.score != null ? record.score : record.result && record.result.score;
+  const score = Number(raw);
+  return Number.isFinite(score) ? score : null;
+}
+
+function wrongCount(wrongList, cartId) {
+  if (!Array.isArray(wrongList) || !cartId) return 0;
+  return wrongList.filter((record) => record && record.cartId === cartId).length;
+}
+
+/** 分钟 → mm:ss；没有时长返回 null */
+function clockOf(minutes) {
+  if (!Number.isFinite(minutes) || minutes <= 0) return null;
+  const total = Math.round(minutes * 60);
+  return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
+}
+
+function shortDate(record) {
+  const stamp = stampOf(record);
+  if (!stamp) return '';
+  const date = new Date(stamp);
+  return `${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+/* --------------------------------------------------------------------------
+   rail：卡带索引条目
+   -------------------------------------------------------------------------- */
+
+function buildRow(record, index, selectedId) {
+  const selected = record.id === selectedId;
+  const row = node('div', 'rail-row');
+
+  row.id = `cart-opt-${index}`;
+  row.dataset.cartId = record.id;
+  row.setAttribute('role', 'option');
+  row.setAttribute('aria-selected', String(selected));
+
+  const title = cartTitle(record);
+  row.title = title;
+
+  row.append(node('span', 'rail-num', pad2(index + 1)));
+
+  const body = node('span', 'rail-body');
+  body.append(node('span', 'rail-name', title));
 
   const questions = countQuestions(record.data);
-  const subject = cartSubject(record);
-  const meta = [subject, `${questions} 题`].filter(Boolean).join(' · ');
-  label.append(node('p', 'cart-meta', meta));
+  const duration = firstNumber([record.data && record.data.duration, record.meta && record.meta.duration]);
+  const metaLine = [
+    cartSubject(record),
+    `${questions} 题`,
+    Number.isFinite(duration) ? `${duration} 分钟` : '',
+  ].filter(Boolean).join(' · ');
+  body.append(node('span', 'rail-meta', metaLine));
 
-  cart.append(grip, label);
-  return cart;
+  row.append(body, node('span', 'rail-dot'));
+  return row;
 }
 
 /* --------------------------------------------------------------------------
-   卡仓（桌面左侧常驻 / 窄屏顶栏下滑轨，同一个 DOM）
+   main：卷头 + 读数条 + 操作行
    -------------------------------------------------------------------------- */
 
-function renderRack(records) {
-  const host = document.getElementById('rack-body');
-  if (!host) return;
+function reading(label, value, isZero) {
+  const cell = node('div', 'reading');
+  const num = node('p', isZero ? 'reading-num is-zero' : 'reading-num', value);
+  cell.append(num, node('p', 'reading-label', label));
+  return cell;
+}
 
-  if (records.length === 0) {
-    host.replaceChildren(node('p', 'rack-empty', '空仓 · 0 张'));
-    return;
+function buildHead(record, index) {
+  const head = node('div', 'cart-head');
+  head.append(node('h1', 'cart-title', cartTitle(record)));
+
+  const questions = countQuestions(record.data);
+  const duration = firstNumber([record.data && record.data.duration, record.meta && record.meta.duration]);
+  const metaLine = [
+    cartSubject(record),
+    `${questions} 题`,
+    Number.isFinite(duration) ? `${duration} 分钟` : '',
+  ].filter(Boolean).join(' · ');
+  head.append(node('p', 'cart-meta', metaLine));
+  return head;
+}
+
+function buildReadings(record, state) {
+  const questions = countQuestions(record.data);
+  const duration = firstNumber([record.data && record.data.duration, record.meta && record.meta.duration]);
+  const total = firstNumber([record.data && record.data.totalScore, record.meta && record.meta.totalScore]);
+  const last = scoreOf(latestAttempt(state.attempts, record.id));
+
+  const band = node('section', 'readings');
+  band.setAttribute('aria-label', '读数');
+
+  band.append(reading('题目', String(questions), questions === 0));
+  band.append(reading('分钟', Number.isFinite(duration) ? String(duration) : '—', !Number.isFinite(duration)));
+  band.append(reading('满分', Number.isFinite(total) ? String(total) : '—', !Number.isFinite(total)));
+  band.append(reading('上次', last != null ? String(last) : '—', last == null));
+  return band;
+}
+
+function buildActions() {
+  const row = node('div', 'actions');
+
+  const start = node('button', 'btn btn--primary', '开始考试');
+  start.type = 'button';
+  start.disabled = true;
+  start.setAttribute('aria-disabled', 'true');
+  start.title = '待 M1 接通';
+
+  const practice = node('button', 'btn btn--secondary', '练习模式');
+  practice.type = 'button';
+  practice.disabled = true;
+  practice.setAttribute('aria-disabled', 'true');
+  practice.title = '待 M1 接通';
+
+  // 第三个只能是文字链，不许出现第二个实底按钮
+  const retry = node('a', 'link', '错题重练');
+  retry.href = '#/wrong';
+
+  row.append(start, practice, retry);
+  return row;
+}
+
+/* 0 卡带：上机三步 */
+
+function code(text) {
+  return node('code', null, text);
+}
+
+function step(num, title, parts) {
+  const row = node('div', 'step');
+  row.append(node('p', 'step-num', num));
+  row.append(node('p', 'step-title', title));
+
+  const desc = node('p', 'step-desc');
+  for (const part of parts) {
+    desc.append(typeof part === 'string' ? document.createTextNode(part) : part);
   }
-
-  host.replaceChildren(...records.map(renderCart));
+  row.append(desc);
+  return row;
 }
 
-/* --------------------------------------------------------------------------
-   仪表条
-   -------------------------------------------------------------------------- */
+function buildSteps() {
+  const box = node('section', 'steps');
+  box.setAttribute('aria-label', '上机三步');
 
-const GAUGE_FIELDS = [
-  { key: 'carts', label: '已插卡带' },
-  { key: 'total', label: '总题数' },
-  { key: 'wrong', label: '错题' },
-  { key: 'score', label: '最近分' },
-];
+  box.append(step('01', '生成卡带', [
+    '把 ',
+    code('docs/prompts/生成卡带提示词.md'),
+    ' 丢给 AI，得到 ',
+    code('.cart.json'),
+  ]));
 
-function renderGauge() {
-  const bar = node('section', 'gauge');
-  bar.setAttribute('aria-label', '读数');
-  const nums = {};
+  box.append(step('02', '插卡', [
+    '点右上角「插卡」，或放进 ',
+    code('cartridges/'),
+    ' 后跑 ',
+    code('node tools/scan.mjs'),
+  ]));
 
-  for (const field of GAUGE_FIELDS) {
-    const cell = node('div', 'gauge-cell');
-    const num = node('p', 'gauge-num is-zero', '00');
-    cell.append(num);
-    cell.append(node('p', 'gauge-label', field.label));
-    bar.append(cell);
-    nums[field.key] = num;
-  }
+  box.append(step('03', '开始', [
+    '选中卡带 → 考试（倒计时）或练习（边做边判）',
+  ]));
 
-  return { bar, nums };
+  return box;
 }
 
-/** 两位数补齐；0 用灰的，非 0 用墨色 */
-function setGauge(numEl, value) {
-  if (!numEl) return;
-  const count = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
-  numEl.textContent = count < 100 ? String(count).padStart(2, '0') : String(count);
-  numEl.classList.toggle('is-zero', count === 0);
-}
-
-/** 最近一次作答的分数。attempts 的结构 M2 才定，这里只认常见的几个字段。 */
-function latestScore(attempts) {
-  if (!Array.isArray(attempts) || attempts.length === 0) return 0;
-
-  const stamp = (record) => {
-    const raw = record && (record.finishedAt || record.at || record.updatedAt || record.startedAt);
-    const value = typeof raw === 'number' ? raw : Date.parse(raw);
-    return Number.isFinite(value) ? value : 0;
-  };
-
-  const sorted = attempts.slice().sort((a, b) => stamp(a) - stamp(b));
-  const last = sorted[sorted.length - 1];
-  const raw = last && (last.score != null ? last.score : last.result && last.result.score);
-  const score = Number(raw);
-  return Number.isFinite(score) ? score : 0;
-}
-
-/* --------------------------------------------------------------------------
-   空槽 / 有卡 / 失败
-   -------------------------------------------------------------------------- */
-
-function renderEmptySlot() {
-  const slot = node('div', 'slot');
-
-  const inner = node('div', 'slot-inner');
-  const arrow = node('span', 'slot-arrow');
-  arrow.setAttribute('aria-hidden', 'true');
-
-  const copy = node('div', 'slot-copy');
-  copy.append(node('p', 'slot-code', 'NO CARTRIDGE'));
-
-  const hint = node('p', 'slot-hint');
-  hint.append(document.createTextNode('点右上角「插卡」放入一张 '));
-  hint.append(node('code', 'mono', '.cart.json'));
-  copy.append(hint);
-
-  inner.append(arrow, copy);
-  slot.append(inner);
-  return slot;
-}
-
-function renderCards(records) {
-  const grid = node('div', 'slot-grid');
-  grid.setAttribute('role', 'list');
-  records.forEach((record, index) => grid.append(renderCart(record, index)));
-  return grid;
-}
-
-function renderFailure(err) {
-  const box = node('section', 'pending');
-  box.append(node('p', 'pending-label', '存储读取失败'));
+function buildFailure(err) {
+  const box = node('section', 'fail');
+  box.append(node('p', 'fail-label', '存储读取失败'));
   const detail = err && err.name
     ? `${err.name}：${err.message}`
     : '读不到本机卡带库，请检查浏览器是否禁用了 IndexedDB。';
   box.append(node('p', 'pending-text', detail));
   return box;
-}
-
-function renderHead(title) {
-  const head = node('header', 'page-head');
-  head.append(node('h1', 'page-title', title));
-  const meta = node('p', 'page-meta', '读取中…');
-  head.append(meta);
-  return { head, meta };
-}
-
-/** 屏幕底部的状态条：左槽位状态，右机型号 */
-function renderFoot() {
-  const foot = node('footer', 'screen-foot');
-  const left = node('span', 'screen-foot-l', 'SLOT 01 · EMPTY');
-  const right = node('span', 'screen-foot-r', 'OL-51 · READY');
-  foot.append(left, right);
-  return { foot, left, right };
 }
 
 /* --------------------------------------------------------------------------
@@ -205,51 +286,251 @@ function renderFoot() {
 export function shelfView(el) {
   let alive = true;
 
-  el.replaceChildren();
+  const rail = document.getElementById('rail');
+  const railHead = document.getElementById('rail-head');
+  const railList = document.getElementById('rail-list');
+  const answerGrid = document.getElementById('answer-grid');
+  const answerCount = document.getElementById('answer-count');
+  const sheetClock = document.getElementById('sheet-clock');
+  const sheetRecent = document.getElementById('sheet-recent');
+  const drawerButton = document.getElementById('drawer-btn');
 
-  const gauge = renderGauge();
-  const { head, meta } = renderHead('卡槽');
-  const foot = renderFoot();
-  const body = node('div', 'slot-body');
+  const state = {
+    list: [],
+    selectedId: null,
+    attempts: [],
+    wrong: [],
+  };
 
-  el.append(gauge.bar, head, body, foot.foot);
+  const inner = node('div', 'main-inner');
+  el.replaceChildren(inner);
+
+  const activeIndex = () => {
+    const at = state.list.findIndex((record) => record && record.id === state.selectedId);
+    return at < 0 ? 0 : at;
+  };
+
+  /* ---- rail ---- */
+
+  function paintRail() {
+    if (!rail || !railList) return;
+
+    const empty = state.list.length === 0;
+    rail.classList.toggle('is-empty', empty);
+    if (railHead) railHead.textContent = `卡带 · ${state.list.length}`;
+
+    if (empty) {
+      railList.replaceChildren();
+      railList.removeAttribute('aria-activedescendant');
+      return;
+    }
+
+    railList.replaceChildren(
+      ...state.list.map((record, index) => buildRow(record, index, state.selectedId))
+    );
+    railList.setAttribute('aria-activedescendant', `cart-opt-${activeIndex()}`);
+  }
+
+  /** 只同步选中态，不重建 DOM */
+  function syncSelection() {
+    if (!railList) return;
+    const at = activeIndex();
+    for (const [index, row] of [...railList.querySelectorAll('.rail-row')].entries()) {
+      row.setAttribute('aria-selected', String(index === at));
+    }
+    if (state.list.length > 0) {
+      railList.setAttribute('aria-activedescendant', `cart-opt-${at}`);
+    }
+  }
+
+  /* ---- main ---- */
+
+  function paintMain() {
+    if (state.list.length === 0) {
+      inner.classList.add('is-empty');
+      inner.replaceChildren(node('p', 'empty-label', '上机三步'), buildSteps());
+      return;
+    }
+
+    inner.classList.remove('is-empty');
+    const at = activeIndex();
+    const record = state.list[at];
+
+    inner.replaceChildren(
+      buildHead(record, at),
+      buildReadings(record, state),
+      buildActions()
+    );
+  }
+
+  /* ---- sheet ---- */
+
+  function paintSheet() {
+    const record = state.list[activeIndex()] || null;
+    const questions = record ? countQuestions(record.data) : 0;
+
+    if (answerCount) answerCount.textContent = `0 / ${questions}`;
+    if (drawerButton) drawerButton.textContent = `答题卡 0/${questions}`;
+
+    if (answerGrid) {
+      const cells = [];
+      for (let i = 1; i <= questions; i += 1) {
+        cells.push(node('span', 'answer-cell', String(i)));
+      }
+      answerGrid.replaceChildren(...cells);
+    }
+
+    const duration = record
+      ? firstNumber([record.data && record.data.duration, record.meta && record.meta.duration])
+      : null;
+    const clock = clockOf(duration);
+    if (sheetClock) sheetClock.textContent = clock || '—';
+
+    const last = record ? latestAttempt(state.attempts, record.id) : null;
+    if (sheetRecent) {
+      const score = scoreOf(last);
+      const when = shortDate(last);
+      if (last && score != null) {
+        sheetRecent.classList.remove('is-empty');
+        sheetRecent.textContent = when ? `${score} 分 · ${when}` : `${score} 分`;
+      } else if (record) {
+        const wrongs = wrongCount(state.wrong, record.id);
+        sheetRecent.classList.toggle('is-empty', wrongs === 0);
+        sheetRecent.textContent = wrongs > 0 ? `错题 ${wrongs} 道待重练` : '暂无记录';
+      } else {
+        sheetRecent.classList.add('is-empty');
+        sheetRecent.textContent = '暂无记录';
+      }
+    }
+  }
+
+  /* ---- 选中 ---- */
+
+  function select(id) {
+    if (!id || !state.list.some((record) => record && record.id === id)) return;
+    state.selectedId = id;
+    writeSelection(id);
+    syncSelection();
+    paintMain();
+    paintSheet();
+  }
+
+  function onKeydown(event) {
+    if (!alive || state.list.length === 0) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const tag = event.target && event.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (event.target && event.target.isContentEditable) return;
+
+    const at = activeIndex();
+    let next = at;
+
+    if (event.key === 'ArrowDown') next = Math.min(state.list.length - 1, at + 1);
+    else if (event.key === 'ArrowUp') next = Math.max(0, at - 1);
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = state.list.length - 1;
+    else if (event.key === 'Escape') { setDrawer(false); return; }
+    else return;
+
+    event.preventDefault();
+    if (next === at) return;
+
+    select(state.list[next].id);
+
+    const row = document.getElementById(`cart-opt-${next}`);
+    if (row && typeof row.scrollIntoView === 'function') {
+      row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  function onRailClick(event) {
+    const target = event.target;
+    const row = target && typeof target.closest === 'function'
+      ? target.closest('.rail-row')
+      : null;
+    if (!row || !railList || !railList.contains(row)) return;
+
+    const id = row.dataset.cartId;
+    if (!id || id === state.selectedId) return;
+    select(id);
+  }
+
+  /** 视图卸载后 rail 还在：点条目就记下选择并回卡槽，不留死行 */
+  function onOrphanRailClick(event) {
+    const target = event.target;
+    const row = target && typeof target.closest === 'function'
+      ? target.closest('.rail-row')
+      : null;
+    if (!row) return;
+    const id = row.dataset.cartId;
+    if (!id) return;
+    writeSelection(id);
+    if (location.hash !== '#/shelf') location.hash = '#/shelf';
+  }
+
+  /* ---- 手机抽屉 ---- */
+
+  function setDrawer(open) {
+    if (open) document.body.dataset.drawer = 'open';
+    else delete document.body.dataset.drawer;
+    if (drawerButton) drawerButton.setAttribute('aria-expanded', String(Boolean(open)));
+  }
+
+  function onDrawerClick() {
+    setDrawer(document.body.dataset.drawer !== 'open');
+  }
+
+  document.addEventListener('keydown', onKeydown);
+  if (railList) {
+    railList.removeEventListener('click', onOrphanRailClick);
+    railList.addEventListener('click', onRailClick);
+  }
+  if (drawerButton) drawerButton.addEventListener('click', onDrawerClick);
 
   db.all('cartridges')
     .then(async (records) => {
       const list = Array.isArray(records) ? records : [];
 
-      // 错题与成绩是旁证：读不到就当 0，不影响卡槽本身
       const [wrongList, attemptList] = await Promise.all([
         db.all('wrong').catch(() => []),
         db.all('attempts').catch(() => []),
       ]);
       if (!alive) return;
 
-      const totalQuestions = list.reduce((sum, record) => sum + countQuestions(record && record.data), 0);
+      state.list = list;
+      state.wrong = Array.isArray(wrongList) ? wrongList : [];
+      state.attempts = Array.isArray(attemptList) ? attemptList : [];
 
-      setGauge(gauge.nums.carts, list.length);
-      setGauge(gauge.nums.total, totalQuestions);
-      setGauge(gauge.nums.wrong, Array.isArray(wrongList) ? wrongList.length : 0);
-      setGauge(gauge.nums.score, latestScore(attemptList));
+      const stored = readSelection();
+      state.selectedId = resolveSelection(list, stored);
+      if (state.selectedId && state.selectedId !== stored) writeSelection(state.selectedId);
 
-      meta.textContent = `${list.length} 张卡带 · ${list.length === 0 ? '静止' : '待命'}`;
-      foot.left.textContent = list.length === 0
-        ? 'SLOT 01 · EMPTY'
-        : `SLOT 01 · ${String(list.length).padStart(2, '0')} LOADED`;
-      renderRack(list);
-      body.replaceChildren(list.length === 0 ? renderEmptySlot() : renderCards(list));
+      paintRail();
+      paintMain();
+      paintSheet();
     })
     .catch((err) => {
       if (!alive) return;
       console.error('[shelf] 读取卡带失败', err);
-      meta.textContent = '读取失败';
-      foot.right.textContent = 'OL-51 · NO STORE';
-      renderRack([]);
-      body.replaceChildren(renderFailure(err));
+      state.list = [];
+      if (rail) rail.classList.add('is-empty');
+      if (railList) railList.replaceChildren();
+      if (railHead) railHead.textContent = '卡带 · 0';
+      inner.classList.add('is-empty');
+      inner.replaceChildren(node('p', 'empty-label', '存储读取失败'), buildFailure(err));
+      paintSheet();
     });
 
   return () => {
     alive = false;
+    document.removeEventListener('keydown', onKeydown);
+    if (railList) {
+      railList.removeEventListener('click', onRailClick);
+      railList.addEventListener('click', onOrphanRailClick);
+    }
+    if (drawerButton) drawerButton.removeEventListener('click', onDrawerClick);
+    setDrawer(false);
   };
 }
 

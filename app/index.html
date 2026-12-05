@@ -3,52 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e1418">
+  <meta name="theme-color" content="#F7E1CB">
   <meta name="description" content="过载 OVERLOAD —— 卡带式答题机">
   <title>OVERLOAD 过载</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230e1418'/%3E%3Crect x='3.4' y='6' width='1.6' height='6' fill='%233f6f7a'/%3E%3Crect x='7.2' y='3' width='1.6' height='9' fill='%233f6f7a'/%3E%3Crect x='11' y='5' width='1.6' height='7' fill='%233f6f7a'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F7E1CB'/%3E%3Crect x='3' y='7' width='2' height='5' fill='%232E5F66'/%3E%3Crect x='7' y='4' width='2' height='8' fill='%232E5F66'/%3E%3Crect x='11' y='6' width='2' height='6' fill='%232E5F66'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <div class="chassis">
-    <header class="toprail">
-      <a class="brand" href="#/shelf">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-text">
-          <span class="brand-name">OVERLOAD</span>
-          <span class="brand-sub">过载</span>
-        </span>
-      </a>
+  <header class="topbar">
+    <a class="brand" href="#/shelf" aria-label="OVERLOAD 过载，回到卡槽">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-name">OVERLOAD</span>
+      <span class="brand-sub">过载</span>
+    </a>
 
-      <nav class="nav" id="nav" aria-label="主导航">
-        <a class="nav-item" href="#/shelf" data-route="/shelf">卡槽</a>
-        <a class="nav-item" href="#/wrong" data-route="/wrong">错题本</a>
-        <a class="nav-item" href="#/settings" data-route="/settings">设置</a>
-      </nav>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a class="nav-item" href="#/shelf" data-route="/shelf">卡槽</a>
+      <a class="nav-item" href="#/wrong" data-route="/wrong">错题本</a>
+      <a class="nav-item" href="#/settings" data-route="/settings">设置</a>
+    </nav>
 
-      <button class="btn-import" id="import-btn" type="button">插卡</button>
-    </header>
-
-    <div class="deck">
-      <aside class="rack" id="rack" aria-label="卡仓">
-        <p class="rack-label">卡仓 / CARTRIDGE BAY</p>
-        <div class="rack-body" id="rack-body"></div>
-      </aside>
-
-      <div class="stage">
-        <main id="screen" class="screen" tabindex="-1"></main>
-      </div>
-    </div>
-
-    <footer class="footrail">
+    <div class="topbar-side">
       <span class="led" aria-hidden="true"></span>
-      <span class="status" id="status">通电中</span>
-      <span class="hint" id="hint">点导航切换 · 插卡开始</span>
-      <span class="silkscreen" aria-hidden="true">MODEL OL-51 / 2026</span>
-    </footer>
+      <span class="local">本地</span>
+      <button class="btn btn--secondary btn--compact" id="import-btn" type="button">插卡</button>
+    </div>
+  </header>
+
+  <div class="deck">
+    <aside class="rail" id="rail" aria-label="卡带">
+      <p class="rail-head" id="rail-head">卡带 · 0</p>
+      <div class="rail-list" id="rail-list" role="listbox" aria-label="卡带列表" tabindex="0"></div>
+      <p class="rail-empty" aria-hidden="true">EMPTY</p>
+    </aside>
+
+    <main class="main" id="screen" tabindex="-1"></main>
+
+    <aside class="sheet" id="sheet" aria-label="操作">
+      <h2 class="sheet-title">操作</h2>
+
+      <section class="sheet-block">
+        <p class="sheet-label">答题卡 <span class="sheet-count" id="answer-count">0 / 0</span></p>
+        <div class="answer-grid" id="answer-grid" aria-hidden="true"></div>
+      </section>
+
+      <section class="sheet-block">
+        <p class="sheet-label">计时</p>
+        <p class="sheet-clock" id="sheet-clock">—</p>
+      </section>
+
+      <button class="btn btn--secondary btn--block" id="submit-btn" type="button" disabled aria-disabled="true" title="待 M1 接通">交卷</button>
+
+      <div class="sheet-rule" role="presentation"></div>
+
+      <section class="sheet-block">
+        <p class="sheet-label">最近一次</p>
+        <p class="sheet-recent is-empty" id="sheet-recent">暂无记录</p>
+      </section>
+    </aside>
   </div>
 
-  <div id="boot" hidden></div>
+  <footer class="statusbar">
+    <span class="statusbar-left" id="status">通电中</span>
+    <span class="statusbar-mid">
+      <span class="statusbar-hint" id="hint">点导航切换 · 插卡开始</span>
+      <button class="statusbar-drawer" id="drawer-btn" type="button" aria-expanded="false" aria-controls="sheet">答题卡 0/0</button>
+    </span>
+    <span class="statusbar-right">OL-51 · 8787</span>
+  </footer>
+
   <div id="toast" hidden role="status" aria-live="polite"></div>
 
   <input type="file" id="import-input" accept=".json,application/json" hidden>
