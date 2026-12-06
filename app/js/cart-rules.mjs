@@ -209,8 +209,8 @@ export function checkCart(raw) {
   if (isPositiveNumber(raw.totalScore) && Array.isArray(raw.sections) && raw.sections.length > 0) {
     const sum = sumPoints(raw);
     const diff = Math.abs(Number(raw.totalScore) - sum);
-    if (diff > 1 + EPSILON) {
-      push('totalScore', `totalScore ${raw.totalScore} 与全部题目分数之和 ${round(sum)} 相差 ${round(diff)}，允许误差 ±1`);
+    if (diff > 0.05 + EPSILON) {
+      push('totalScore', `totalScore ${raw.totalScore} 与全部题目分数之和 ${round(sum)} 相差 ${round(diff)}，允许误差 ±0.05`);
     }
   }
 

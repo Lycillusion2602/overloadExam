@@ -6,6 +6,8 @@
 
 import { db } from './db.js';
 import { shelfView } from './views/shelf.js';
+import { examView } from './views/exam.js';
+import { resultView } from './views/result.js';
 
 const VERSION = '0.1.0-M0';
 const DEFAULT_ROUTE = '/shelf';
@@ -33,8 +35,8 @@ function pendingView(label) {
 
 const VIEWS = {
   '/shelf': shelfView,
-  '/exam': pendingView('考试'),
-  '/result': pendingView('成绩'),
+  '/exam': examView,
+  '/result': resultView,
   '/wrong': pendingView('错题本'),
   '/settings': pendingView('设置'),
 };

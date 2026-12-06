@@ -1,0 +1,844 @@
+/* ==========================================================================
+   exam.css —— 答题页专用（M2）
+   数值依据 docs/design/ui-direction.md §10 / §2 / §5.4 / §9.3。
+   颜色**一律引用 app.css 的变量**，本文件不定义任何新色值。
+   间距只用 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64；字号最小 13px。
+   ========================================================================== */
+
+/* 答题页把三栏钉在视口里：main 自己滚，状态栏永远在底下 */
+body.exam-mode .deck {
+  height: calc(100vh - 84px);
+}
+
+@supports (height: 100dvh) {
+  body.exam-mode .deck {
+    height: calc(100dvh - 84px);
+  }
+}
+
+body.exam-mode .main {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 答题页的 sheet 自带「答题卡 / 计时 / 交卷」标签，外壳那行「操作」是多余的 */
+body.exam-mode .sheet-title {
+  display: none;
+}
+
+/* 一题一屏：题卡撑满 main，上一题 / 下一题 沉到底部 */
+body.exam-mode .main > .exam-q {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* 状态栏左段：手机只留「已保存 · N 秒前」，不许折行 */
+body.exam-mode .statusbar-left {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   题头：12 / 48 · 1 分  +  标记
+   -------------------------------------------------------------------------- */
+
+.q-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.q-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.q-index {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
+.q-total {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.q-flag {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.q-flag:hover {
+  color: var(--ink);
+}
+
+.q-flag.is-on {
+  color: var(--alert);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   题干：16px / 1.8，最大宽 38 汉字
+   -------------------------------------------------------------------------- */
+
+.q-stem {
+  max-width: 38em;
+  margin-top: 24px;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.q-stem > :first-child {
+  margin-top: 0;
+}
+
+.q-stem p {
+  margin: 12px 0 0;
+}
+
+.q-stem h4 {
+  margin: 16px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.q-stem ul,
+.q-stem ol {
+  margin: 12px 0 0;
+  padding-left: 24px;
+}
+
+.q-stem li {
+  margin: 4px 0 0;
+}
+
+.q-stem blockquote {
+  margin: 12px 0 0;
+  padding: 0 0 0 16px;
+  border-left: 3px solid var(--line);
+  color: var(--ink-2);
+}
+
+.q-stem code {
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.q-stem table {
+  margin: 12px 0 0;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.q-stem th,
+.q-stem td {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.q-stem th {
+  background: var(--surface-2);
+  font-weight: 500;
+}
+
+.q-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* 代码块：--surface 底 + 1px 线 + 6 圆角，13px 等宽，横向可滚 */
+.q-stem pre,
+.q-ref-body pre,
+.q-code {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+
+.q-stem pre code,
+.q-ref-body pre code,
+.q-code code {
+  padding: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* --------------------------------------------------------------------------
+   作答区
+   -------------------------------------------------------------------------- */
+
+.q-body {
+  margin-top: 24px;
+}
+
+/* 选项行：44 高，上下 1px 分隔，整行可点 */
+.q-options {
+  border-top: 1px solid var(--line);
+}
+
+.opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.opt:hover {
+  background: var(--surface);
+}
+
+.opt.is-on {
+  background: var(--surface);
+}
+
+/* 选中行左侧 2px accent */
+.opt.is-on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+
+.opt-dot {
+  position: relative;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ink-2);
+  border-radius: 50%;
+}
+
+.opt-dot--box {
+  border-radius: 2px;
+}
+
+.opt-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+
+.opt.is-on .opt-dot {
+  border-color: var(--accent);
+}
+
+.opt.is-on .opt-dot::after {
+  background: var(--accent);
+}
+
+.opt-key {
+  flex: 0 0 auto;
+  width: 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-2);
+}
+
+.opt.is-on .opt-key {
+  color: var(--accent);
+}
+
+.opt-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 判断：两个 96×44 方块并排 */
+.q-judge {
+  display: flex;
+  gap: 12px;
+}
+
+.judge-btn {
+  width: 96px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(42,35,28,.22);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.judge-btn:hover {
+  background: var(--surface);
+}
+
+.judge-btn.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+/* 填空：底部 1px 墨线，聚焦变 accent 2px。
+   用固定高度 + border-box 吃掉线宽差，不靠 padding 补偿（间距只许 4 的倍数）。 */
+.blank {
+  display: inline-block;
+  height: 28px;
+  border-bottom: 1px solid var(--ink);
+  vertical-align: baseline;
+}
+
+.blank:focus-within {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--accent);
+}
+
+.blank-input {
+  width: 96px;
+  min-width: 96px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.8;
+  text-align: center;
+  outline: none;
+}
+
+/* 代码填空：pre 里的行内输入框，等宽，8ch */
+.q-codefill {
+  min-width: 0;
+}
+
+.q-code-title {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.slot {
+  display: inline-block;
+  height: 22px;
+  border-bottom: 1px solid var(--ink);
+  vertical-align: baseline;
+}
+
+.slot:focus-within {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--accent);
+}
+
+.slot-input {
+  width: 8ch;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+  outline: none;
+}
+
+.q-after-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.q-after-item {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.q-after-prompt {
+  margin: 0;
+}
+
+/* 简答 / 代码改写 */
+.q-textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.q-textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.q-textarea--code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.q-codewrite {
+  min-width: 0;
+}
+
+.q-req {
+  margin: 12px 0 0;
+  padding-left: 24px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.q-req li {
+  margin: 4px 0 0;
+}
+
+.q-codewrite .q-textarea {
+  margin-top: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   判定 / 解析 / 参考答案
+   -------------------------------------------------------------------------- */
+
+.q-verdict {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 24px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+
+.q-verdict.is-bad {
+  border-left-color: var(--alert);
+}
+
+.q-verdict-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--accent);
+}
+
+.q-verdict.is-bad .q-verdict-text {
+  color: var(--alert);
+}
+
+.q-verdict-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.q-ref {
+  margin-top: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.q-ref-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.q-ref-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.q-ref-toggle {
+  font-size: 13px;
+}
+
+.q-ref-body {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.q-ref-body > :first-child {
+  margin-top: 0;
+}
+
+.q-ref-body p {
+  margin: 8px 0 0;
+}
+
+.q-ref-body ul,
+.q-ref-body ol {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
+.q-ref-body li {
+  margin: 4px 0 0;
+}
+
+.q-ref-body blockquote {
+  margin: 8px 0 0;
+  padding: 0 0 0 16px;
+  border-left: 3px solid var(--line);
+  color: var(--ink-2);
+}
+
+.q-ref-body h4 {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.q-ref-body table {
+  margin: 8px 0 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.q-ref-body th,
+.q-ref-body td {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.q-ref-confirm {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.q-ref-warn {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--alert);
+}
+
+.q-ref-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.q-rubric {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.q-rubric-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.q-rubric-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.q-rubric-points {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 上一题 / 下一题：头尾各一条 1px 线；内容短时沉到 main 底部 */
+.q-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* --------------------------------------------------------------------------
+   rail 大题导航：大题名 + 已答/总数，当前大题左侧 2px accent
+   -------------------------------------------------------------------------- */
+
+.sec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  height: 56px;
+  padding: 0 12px;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.sec-row:hover {
+  background: var(--surface);
+}
+
+.sec-row.is-current {
+  background: var(--warm);
+  border-left-color: var(--accent);
+}
+
+.sec-name {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sec-count {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.sec-row.is-current .sec-count {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   答题卡格子：状态叠加，格子里始终有题号
+   -------------------------------------------------------------------------- */
+
+body.exam-mode .answer-cell {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+}
+
+.answer-cell.is-answered {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.answer-cell.is-current {
+  border: 2px solid var(--accent);
+}
+
+.answer-cell.is-flagged {
+  border-color: var(--alert);
+}
+
+/* 标记：右下 3px 三角 */
+.answer-cell.is-flagged::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border-style: solid;
+  border-width: 0 0 3px 3px;
+  border-color: transparent transparent var(--alert) transparent;
+}
+
+.answer-cell.is-correct {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.answer-cell.is-wrong {
+  background: var(--alert);
+  border-color: var(--alert);
+  color: var(--bg);
+}
+
+/* --------------------------------------------------------------------------
+   计时：考试 26px 倒计时，练习 19px 正向；≤5 分钟转 alert
+   -------------------------------------------------------------------------- */
+
+.sheet-clock.is-practice {
+  font-size: 19px;
+}
+
+.sheet-clock.is-alert {
+  color: var(--alert);
+}
+
+.sheet-clock.is-dim {
+  opacity: .5;
+}
+
+/* --------------------------------------------------------------------------
+   交卷内联确认条（不用原生 confirm）
+   -------------------------------------------------------------------------- */
+
+.exam-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exam-confirm-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   结果页（M3 会整份重写，这里只给骨架排版）
+   -------------------------------------------------------------------------- */
+
+/* 成绩页是单栏：不摆答题页的侧栏，也不摆卡槽的操作面板 */
+body.result-mode .rail,
+body.result-mode .sheet {
+  display: none;
+}
+
+.result-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 auto;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.result-title {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.result-figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-pending {
+  margin-top: 24px;
+}
+
+/* --------------------------------------------------------------------------
+   手机：单栏 + 答题卡底部抽屉（抽屉本身由 app.css 的 .sheet 规则接管）
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 899px) {
+  body.exam-mode .deck {
+    height: calc(100vh - 76px);
+  }
+
+  @supports (height: 100dvh) {
+    body.exam-mode .deck {
+      height: calc(100dvh - 76px);
+    }
+  }
+
+  .sec-row {
+    flex: 0 0 auto;
+    width: 160px;
+    height: 56px;
+  }
+
+  .q-stem {
+    max-width: none;
+  }
+
+  /* 手机上状态栏只有 1fr 宽：只留「已保存 · N 秒前」 */
+  body.exam-mode .st-mode {
+    display: none;
+  }
+}

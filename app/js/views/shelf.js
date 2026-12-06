@@ -263,7 +263,7 @@ function buildReadings(record, state) {
   return band;
 }
 
-/** 三个动作 M2/M4 才接通：disabled 且必须看得出是禁用态（CSS 里 opacity .45） */
+/** 只有「错题重练」还是禁用态：M4 才接通 */
 function actionButton(className, label, reason) {
   const button = node('button', className, label);
   button.type = 'button';
@@ -273,11 +273,18 @@ function actionButton(className, label, reason) {
   return button;
 }
 
-function buildActions() {
+function buildActions(record, onExam, onPractice) {
   const row = node('div', 'actions');
 
-  row.append(actionButton('btn btn--primary', '开始考试', '待 M2 接通'));
-  row.append(actionButton('btn btn--secondary', '练习', '待 M2 接通'));
+  const exam = node('button', 'btn btn--primary', '开始考试');
+  exam.type = 'button';
+  exam.addEventListener('click', onExam);
+
+  const practice = node('button', 'btn btn--secondary', '练习');
+  practice.type = 'button';
+  practice.addEventListener('click', onPractice);
+
+  row.append(exam, practice);
 
   // 第三个只能是文字链，不许出现第二个实底按钮
   row.append(actionButton('link', '错题重练', '待 M4 接通'));
@@ -452,7 +459,15 @@ export function shelfView(el) {
     } else {
       inner.classList.remove('is-empty');
       const record = state.list[activeIndex()];
-      blocks.push(buildHead(record), buildReadings(record, state), buildActions());
+      blocks.push(
+        buildHead(record),
+        buildReadings(record, state),
+        buildActions(
+          record,
+          () => goExam(record, 'exam'),
+          () => goExam(record, 'practice')
+        )
+      );
     }
 
     inner.replaceChildren(...blocks);
@@ -505,6 +520,18 @@ export function shelfView(el) {
     syncSelection();
     paintMain();
     paintSheet();
+  }
+
+  /** 开始考试 / 练习：进答题页。0 卡带时不许跳，先提示插卡 */
+  function goExam(record, mode) {
+    if (!record || !record.id) {
+      toast('先插一张卡带再开始。');
+      return;
+    }
+    writeSelection(record.id);
+    location.hash = mode === 'practice'
+      ? `#/exam/${record.id}?mode=practice`
+      : `#/exam/${record.id}`;
   }
 
   function onKeydown(event) {

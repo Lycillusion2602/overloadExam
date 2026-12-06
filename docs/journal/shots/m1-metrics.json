@@ -1,0 +1,130 @@
+{
+  "colors": {
+    "css": [
+      "#27545B",
+      "#2A231C",
+      "#2E5F66",
+      "#73665A",
+      "#8C3A28",
+      "#F4EADA",
+      "#F7E1CB",
+      "#FBF6EE",
+      "#FEFBF6"
+    ],
+    "cssExtra": [],
+    "rgba": [
+      "rgba(42,35,28,.12)",
+      "rgba(42,35,28,.22)"
+    ],
+    "rgbaExtra": [],
+    "html": [
+      "#F7E1CB"
+    ],
+    "htmlExtra": []
+  },
+  "spacing": {
+    "values": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "bad": []
+  },
+  "fontSizes": {
+    "values": [
+      13,
+      14,
+      16,
+      20,
+      26
+    ],
+    "min": 13,
+    "ok": true
+  },
+  "buttons": {
+    "classes": [
+      ".btn--block",
+      ".btn--compact",
+      ".btn--primary",
+      ".btn--secondary"
+    ],
+    "link": true
+  },
+  "radius": {
+    "values": [
+      "2px",
+      "4px",
+      "6px"
+    ],
+    "ok": true
+  },
+  "shadow": 0,
+  "filter": 0,
+  "shot": {
+    "main": "#FBF6EE",
+    "rail": "#F4EADA",
+    "sheet": "#F4EADA",
+    "selectedRow": "#F7E1CB",
+    "panel": "#FEFBF6"
+  },
+  "layers": {
+    "mainL": 96.67,
+    "railL": 92.75,
+    "panelL": 98.24,
+    "railDiff": 3.92,
+    "panelDiff": 1.57
+  },
+  "warm": {
+    "hits": 9452,
+    "total": 1411200,
+    "pct": 0.67
+  },
+  "contrast": {
+    "inkOnBg": 14.4,
+    "ink2OnBg": 5.17,
+    "ink2OnRail": 4.67,
+    "inkOnWarm": 12.24,
+    "ink2OnWarm": 4.39,
+    "bgOnAccent": 6.63,
+    "ink2OnSurface": 5.39
+  },
+  "dom": {
+    "viewport": [
+      1440,
+      980
+    ],
+    "contentHeight": 832,
+    "blockHeight": 297,
+    "contentRatio": 0.303,
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "primaryFilled": [
+      "开始考试"
+    ],
+    "shadowed": 0,
+    "filters": 0,
+    "nav": {
+      "box": [
+        230.67,
+        256.67,
+        55.5
+      ],
+      "text": [
+        230.67,
+        256.67
+      ]
+    },
+    "railWidth": "200px",
+    "mainFont": "20px",
+    "mobile": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "railHeight": "76px"
+    }
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}
