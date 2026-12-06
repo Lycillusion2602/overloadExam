@@ -73,8 +73,7 @@ overloadExam/
 │   ├── validate.mjs         卡带校验 CLI
 │   ├── scan.mjs             重新生成 cartridges/index.json
 │   ├── make-icons.mjs       生成 PWA 图标
-│   ├── fixtures/            合法/非法样本
-│   └── llm/                 智谱廉价出口（仅工具侧，应用不引用）
+│   └── fixtures/            合法/非法样本
 └── docs/
     ├── STATE.md             唯一状态源
     ├── BACKLOG.md           待办
@@ -122,8 +121,7 @@ overloadExam/
 - **不写死题目**：题型、答案、科目全部来自卡带。
 - **不碰 innerHTML**：卡带是外部数据，所有渲染走 DOM 或 `textContent`/
   `md.js` 白名单（只允许 p/strong/em/code/pre/ul/ol/li/table/blockquote）。
-- **数据只在本机**：IndexedDB，不上传、不联网。`tools/llm/` 那条智谱出口只给命令行用，
-  `app/` 不引用。
+- **数据只在本机**：IndexedDB，不上传、不联网。应用运行时零外网请求。
 - **UI 令牌**：间距只有 4/8/12/16/24/32/48/64，字号最小 13px，圆角 2/4/6，零 box-shadow。
   唯一强调色 `#2E5F66`（黛青），错误色 `#8C3A28`（暗朱）。见 `docs/design/ui-direction.md`。
 
