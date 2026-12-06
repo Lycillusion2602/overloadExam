@@ -1,5 +1,13 @@
 [
   {
+    "id": "mcu-a",
+    "title": "卷 A · 基础覆盖",
+    "subject": "单片机原理及接口技术",
+    "file": "mcu-a.cart.json",
+    "questions": 49,
+    "totalScore": 100
+  },
+  {
     "id": "demo-a",
     "title": "卷 A · 内置演示",
     "subject": "单片机原理及接口技术",

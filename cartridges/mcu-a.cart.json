@@ -1,0 +1,269 @@
+{
+  "format": "overload-cartridge/1",
+  "id": "mcu-a",
+  "title": "卷 A · 基础覆盖",
+  "subject": "单片机原理及接口技术",
+  "duration": 90,
+  "totalScore": 100,
+  "date": "2026-12-06",
+  "note": "教材第 1~8 章，覆盖全部基础考点；综合第三题为「给参考代码改写」型",
+  "tags": ["期末", "基础覆盖"],
+  "sections": [
+    {
+      "id": "a-1",
+      "type": "single",
+      "title": "一、选择题",
+      "desc": "每题 1 分，共 15 分",
+      "questions": [
+        { "id": "a-1-1", "stem": "单片机内部集成了 CPU、RAM、ROM 和 I/O 接口，因此它常被称为（　　）", "options": ["微处理器", "微控制器", "运算器", "存储器"], "answer": "B", "points": 1, "tags": ["单片机结构"], "explain": "CPU 只是其中一部分，集成后的整芯片叫微控制器（MCU）。微处理器（MPU）只指 CPU 本体。" },
+        { "id": "a-1-2", "stem": "AT89S51 单片机片内 Flash 程序存储器的容量是（　　）", "options": ["1 KB", "2 KB", "4 KB", "8 KB"], "answer": "C", "points": 1, "tags": ["单片机结构"], "explain": "AT89S51 是 4 KB Flash、128 B RAM。AT89C51 同为 4 KB，别和 AT89C2051 的 2 KB 混。" },
+        { "id": "a-1-3", "stem": "当晶振频率为 12 MHz 时，AT89S51 的一个机器周期为（　　）", "options": ["1/12 μs", "0.5 μs", "1 μs", "12 μs"], "answer": "C", "points": 1, "tags": ["机器周期"], "explain": "机器周期 = 12 个时钟周期 = 12 / 12 MHz = 1 μs。时钟周期才是 1/12 μs。" },
+        { "id": "a-1-4", "stem": "判断有符号数运算是否溢出，应查看 PSW 中的（　　）标志位", "options": ["CY", "AC", "OV", "P"], "answer": "C", "points": 1, "tags": ["单片机结构"], "explain": "OV 是溢出标志（有符号）；CY 是进位/借位（无符号溢出看它）；AC 是半字节进位；P 是奇偶。" },
+        { "id": "a-1-5", "stem": "AT89S51 片内 RAM 中，可位寻址区的地址范围是（　　）", "options": ["00H~1FH", "20H~2FH", "30H~7FH", "80H~FFH"], "answer": "B", "points": 1, "tags": ["存储器结构"], "explain": "20H~2FH 共 16 字节，可位寻址，对应位地址 00H~7FH。00H~1FH 是工作寄存器区。" },
+        { "id": "a-1-6", "stem": "AT89S51 的 P0 口作为通用 I/O 口使用时，必须（　　）", "options": ["外接上拉电阻", "外接下拉电阻", "接高电平", "不做任何处理"], "answer": "A", "points": 1, "tags": ["并行口"], "explain": "P0 是漏极开路输出，内部没有上拉，用作 I/O 必须外接上拉电阻（一般 10 kΩ）。P1~P3 内部有上拉。" },
+        { "id": "a-1-7", "stem": "外部中断 0 的中断服务程序入口地址是（　　）", "options": ["0000H", "0003H", "000BH", "0013H"], "answer": "B", "points": 1, "tags": ["中断系统"], "explain": "0003H 外部中断 0、000BH T0、0013H 外部中断 1、001BH T1、0023H 串口；0000H 是复位入口。" },
+        { "id": "a-1-8", "stem": "AT89S51 共有中断源（　　）个", "options": ["3", "4", "5", "6"], "answer": "C", "points": 1, "tags": ["中断系统"], "explain": "外部中断 0、定时器 T0、外部中断 1、定时器 T1、串行口，共 5 个。" },
+        { "id": "a-1-9", "stem": "下列关于 TMOD 寄存器的说法，正确的是（　　）", "options": ["可以位寻址，能单独操作每一位", "不能位寻址，只能整字节赋值", "只能用 MOV 指令访问", "复位后值为 FFH"], "answer": "B", "points": 1, "tags": ["定时器方式"], "explain": "TMOD 地址 89H，不能被 8 整除 → 不可位寻址。可位寻址的是 TCON(88H)、IE(A8H)、IP(B8H)。复位值 00H 不是 FFH。" },
+        { "id": "a-1-10", "stem": "定时器工作方式 2 的主要特点是（　　）", "options": ["13 位计数", "16 位计数", "8 位自动重装初值", "可拆成两个 8 位"], "answer": "C", "points": 1, "tags": ["定时器方式"], "explain": "13 位是方式 0，16 位是方式 1，拆两个 8 位是方式 3。方式 2 是 8 位自动重装，常用于波特率发生器。" },
+        { "id": "a-1-11", "stem": "串行口工作方式 1 传送一帧数据的位数是（　　）", "options": ["8 位", "9 位", "10 位", "11 位"], "answer": "C", "points": 1, "tags": ["串行口"], "explain": "方式 1 = 1 起始 + 8 数据 + 1 停止 = 10 位。方式 0 是 8 位且无起始停止，方式 2/3 是 11 位。" },
+        { "id": "a-1-12", "stem": "要使串行口能够接收数据，SCON 中的（　　）位必须置 1", "options": ["SM0", "SM1", "REN", "TI"], "answer": "C", "points": 1, "tags": ["串行口"], "explain": "REN 是接收允许位，置 1 才允许接收。SM0/SM1 选工作方式，TI 是发送中断标志。" },
+        { "id": "a-1-13", "stem": "晶振 12 MHz、定时器方式 1、定时功能时，单次最大定时时间为（　　）", "options": ["8.192 ms", "65.536 ms", "0.256 ms", "131.072 ms"], "answer": "B", "points": 1, "tags": ["定时器初值"], "explain": "方式 1 是 16 位，最大计 65536 个机器周期；12 MHz 下机器周期 1 μs → 65536 μs = 65.536 ms。" },
+        { "id": "a-1-14", "stem": "共阳极数码管显示数字\"0\"时，段码应为（　　）", "options": ["0x3F", "0xC0", "0x06", "0xF9"], "answer": "B", "points": 1, "tags": ["数码管"], "explain": "共阳极低电平点亮，\"0\" 时 a~f 亮、g 灭 → 1100 0000 = 0xC0。0x3F 是共阴极的 \"0\"。" },
+        { "id": "a-1-15", "stem": "消除按键机械抖动最常用的方法是（　　）", "options": ["加电容滤波", "软件延时", "提高晶振频率", "增加上拉电阻"], "answer": "B", "points": 1, "tags": ["按键消抖"], "explain": "软件消抖最常用：检测到按下后延时 10~20 ms，再判断一次电平是否仍为低。硬件电容滤波也行，但要加器件。" }
+      ]
+    },
+    {
+      "id": "a-2",
+      "type": "fill",
+      "title": "二、填空题",
+      "desc": "每空 1 分，共 10 分",
+      "questions": [
+        {
+          "id": "a-2-1",
+          "stem": "单片机是将 CPU、{{}}、{{}}、定时器/计数器以及中断系统集成在一块芯片上的微型计算机。",
+          "blanks": [
+            { "accept": ["存储器", "RAM/ROM", "RAM和ROM", "ROM和RAM", "存储器（RAM/ROM）"], "tags": ["单片机结构"] },
+            { "accept": ["I/O接口", "IO接口", "I/O 接口", "输入输出接口", "I/O口"], "tags": ["并行口"] }
+          ],
+          "tags": ["单片机结构"]
+        },
+        {
+          "id": "a-2-2",
+          "stem": "AT89S51 片内数据存储器共 128 B，其中 00H~1FH 为{{}}区，20H~2FH 为{{}}区。",
+          "blanks": [
+            { "accept": ["工作寄存器", "工作寄存器区", "寄存器", "通用寄存器"], "tags": ["存储器结构"] },
+            { "accept": ["位寻址", "位寻址区", "可位寻址", "位地址"], "tags": ["存储器结构"] }
+          ],
+          "tags": ["存储器结构"]
+        },
+        {
+          "id": "a-2-3",
+          "stem": "AT89S51 有{{}}个中断源，可实现{{}}级中断嵌套。",
+          "blanks": [
+            { "accept": ["5", "五", "5个"], "tags": ["中断系统"] },
+            { "accept": ["2", "两", "二", "2级"], "tags": ["中断系统"] }
+          ],
+          "tags": ["中断系统"]
+        },
+        {
+          "id": "a-2-4",
+          "stem": "一个机器周期等于{{}}个时钟周期。",
+          "blanks": [
+            { "accept": ["12", "十二"], "tags": ["机器周期"] }
+          ],
+          "tags": ["机器周期"]
+        },
+        {
+          "id": "a-2-5",
+          "stem": "定时器方式 1 的初值计算公式为 X = {{}}（设晶振为 fosc，定时时间为 t）。",
+          "blanks": [
+            { "accept": ["65536-t×fosc/12", "65536-t*fosc/12", "65536-(t×fosc)/12", "2^16-t×fosc/12", "65536-t×fosc÷12"], "tags": ["定时器初值"] }
+          ],
+          "tags": ["定时器初值"],
+          "note": "写成 65536 − t×fosc/12（针对方式 1）同样给分；方式 0 用 2^13、方式 2 用 2^8 也对。"
+        },
+        {
+          "id": "a-2-6",
+          "stem": "串行口方式 1 的波特率 = {{}} × T1 溢出率。",
+          "blanks": [
+            { "accept": ["2^SMOD/32", "(2^SMOD)/32", "2^smod/32", "2SMOD/32"], "tags": ["波特率"] }
+          ],
+          "tags": ["波特率"],
+          "note": "SMOD 为 PCON 最高位，置 1 时波特率翻倍。"
+        },
+        {
+          "id": "a-2-7",
+          "stem": "单片机复位后，堆栈指针 SP 的内容为{{}}。",
+          "blanks": [
+            { "accept": ["07H", "07h", "7", "07", "0x07"], "tags": ["存储器结构"] }
+          ],
+          "tags": ["存储器结构"]
+        }
+      ]
+    },
+    {
+      "id": "a-3",
+      "type": "judge",
+      "title": "三、判断题",
+      "desc": "每题 1 分，共 20 分",
+      "questions": [
+        { "id": "a-3-1", "stem": "单片机本质上就是一种 CPU。", "answer": false, "points": 1, "tags": ["单片机结构"], "explain": "单片机是单片微型计算机，CPU 只是其中一部分，还集成存储器、I/O、定时器和中断系统。" },
+        { "id": "a-3-2", "stem": "AT89S51 片内有 5 个中断源、2 个定时器。", "answer": true, "points": 1, "tags": ["中断系统"], "explain": "5 个中断源（INT0、T0、INT1、T1、串口），2 个 16 位定时器/计数器 T0、T1。" },
+        { "id": "a-3-3", "stem": "TMOD 寄存器可以按位单独赋值。", "answer": false, "points": 1, "tags": ["定时器方式"], "explain": "TMOD 地址 89H，不能被 8 整除，不可位寻址，只能整字节写。" },
+        { "id": "a-3-4", "stem": "定时器工作在方式 2 时，每次中断后需要手动重装初值。", "answer": false, "points": 1, "tags": ["定时器方式"], "explain": "方式 2 是自动重装：TLx 溢出时硬件把 THx 装入 TLx。要手动重装的是方式 0 和方式 1。" },
+        { "id": "a-3-5", "stem": "外部中断设置为低电平触发时，若一直按住按键不放，会反复进入中断。", "answer": true, "points": 1, "tags": ["中断系统"], "explain": "电平触发时只要引脚保持低电平，中断请求标志就一直有效，会反复响应。所以按键多用下降沿触发。" },
+        { "id": "a-3-6", "stem": "C51 的中断服务函数可以有返回值和参数。", "answer": false, "points": 1, "tags": ["C51语法"], "explain": "C51 规定中断函数必须无形参、无返回值，写成 void xxx(void) interrupt n。" },
+        { "id": "a-3-7", "stem": "串行口的 TI 和 RI 标志位由硬件自动清零。", "answer": false, "points": 1, "tags": ["串行口"], "explain": "TI/RI 由硬件置 1，但必须由软件清 0（RI = 0; 或 TI = 0;）。这是最常见的一个坑。" },
+        { "id": "a-3-8", "stem": "P0 口内部带有上拉电阻，可以直接驱动 LED。", "answer": false, "points": 1, "tags": ["并行口"], "explain": "P0 是漏极开路，内部无上拉，必须外接上拉电阻才能输出高电平。P1~P3 才有内部上拉。" },
+        { "id": "a-3-9", "stem": "串行口方式 0 传送数据时包含起始位和停止位。", "answer": false, "points": 1, "tags": ["串行口"], "explain": "方式 0 是同步移位寄存器方式，只有 8 位数据，无起始位、无停止位。有起始/停止的是方式 1。" },
+        { "id": "a-3-10", "stem": "机器周期和时钟周期是同一个概念。", "answer": false, "points": 1, "tags": ["机器周期"], "explain": "一个机器周期 = 12 个时钟周期。时钟周期是振荡周期，最小的时间单位。" },
+        { "id": "a-3-11", "stem": "高优先级的中断可以打断正在执行的低优先级中断。", "answer": true, "points": 1, "tags": ["中断系统"], "explain": "这就是中断嵌套：高优先级可打断低优先级；同级不能互相嵌套。" },
+        { "id": "a-3-12", "stem": "同一优先级的中断之间可以相互嵌套。", "answer": false, "points": 1, "tags": ["中断系统"], "explain": "同级中断不能互相打断，必须等前一个服务程序执行完（RETI）后才按自然优先级排队响应。" },
+        { "id": "a-3-13", "stem": "片内 RAM 的 20H~2FH 单元既可以按字节寻址，也可以按位寻址。", "answer": true, "points": 1, "tags": ["存储器结构"], "explain": "20H~2FH 是位寻址区，16 字节共 128 位，两种寻址方式都支持。" },
+        { "id": "a-3-14", "stem": "定时器作计数器使用时，最高计数频率为 fosc/12。", "answer": false, "points": 1, "tags": ["定时器方式"], "explain": "计数方式下要求外部脉冲高、低电平各至少保持 1 个机器周期，所以最高频率是 fosc/24。fosc/12 是定时方式的计数频率。" },
+        { "id": "a-3-15", "stem": "数码管动态扫描时，扫描频率越高，显示越亮。", "answer": false, "points": 1, "tags": ["数码管"], "explain": "亮度取决于占空比，不是频率。每位停留时间越短，占空比越小反而越暗；频率只要大于 50 Hz 不闪烁即可。" },
+        { "id": "a-3-16", "stem": "串口通信常选用 11.0592 MHz 晶振，是为了获得准确的波特率。", "answer": true, "points": 1, "tags": ["波特率"], "explain": "11.0592 MHz 能被 12×32×波特率整除，算出的初值是整数，误差为 0。12 MHz 下 9600 bps 会有明显误差。" },
+        { "id": "a-3-17", "stem": "sbit 用于定义特殊功能寄存器中的某一位。", "answer": true, "points": 1, "tags": ["C51语法"], "explain": "如 sbit K1 = P3^2; 定义可位寻址 SFR 的某一位。普通变量用 bit 定义。" },
+        { "id": "a-3-18", "stem": "中断服务程序执行完毕后用 RETI 指令返回。", "answer": true, "points": 1, "tags": ["中断系统"], "explain": "RETI 除了返回，还会清除中断优先级状态触发器，恢复中断逻辑。用 RET 返回会留下状态，导致后续中断异常。" },
+        { "id": "a-3-19", "stem": "定时器 T0 工作在方式 3 时，被拆成两个独立的 8 位定时器。", "answer": true, "points": 1, "tags": ["定时器方式"], "explain": "方式 3 下 T0 拆成 TL0（可定时/计数）和 TH0（只能定时），此时 T1 仍可工作在方式 0/1/2。" },
+        { "id": "a-3-20", "stem": "共阳极数码管的公共端接 +5V，段输出低电平时该段点亮。", "answer": true, "points": 1, "tags": ["数码管"], "explain": "共阳极公共端接高电平，段引脚输出低电平才有电流流过，点亮该段。" }
+      ]
+    },
+    {
+      "id": "a-4",
+      "type": "short",
+      "title": "四、简答题",
+      "desc": "每题 5 分，共 20 分",
+      "questions": [
+        {
+          "id": "a-4-1",
+          "stem": "简述单片机响应中断的条件。",
+          "points": 5,
+          "tags": ["中断系统"],
+          "answer": "① **总中断允许位 EA = 1**；\n② 该中断源的**中断允许位为 1**；\n③ 该中断源的**请求标志为 1**（IE0/IE1/TF0/TF1/RI 或 TI）；\n④ **没有同级或更高级的中断正在服务**；\n⑤ **当前指令执行完毕**（若正在执行 RETI 或访问 IE、IP 的指令，需再执行完一条指令才响应）。",
+          "rubric": [
+            { "text": "EA = 1（总中断开放）", "points": 1 },
+            { "text": "该中断源的允许位为 1", "points": 1 },
+            { "text": "该中断源的请求标志为 1", "points": 1 },
+            { "text": "没有同级或更高级中断在服务", "points": 1 },
+            { "text": "当前指令执行完毕（含 RETI / 访问 IE、IP 需再执行一条）", "points": 1 }
+          ]
+        },
+        {
+          "id": "a-4-2",
+          "stem": "比较定时器方式 1 和方式 2 的区别，并说明方式 2 常用于什么场合。",
+          "points": 5,
+          "tags": ["定时器方式"],
+          "answer": "| | 方式 1 | 方式 2 |\n| --- | --- | --- |\n| 位数 | 16 位 | 8 位 |\n| 初值重装 | 需在中断中**手动重装** | **自动重装**，无需软件干预 |\n| 定时范围 | 大（最大 65536 个机器周期） | 小（最大 256 个机器周期） |\n| 精度 | 重装需时间，有累积误差 | 无重装误差，精度高 |\n\n方式 2 适用于**精确定时**和**串行口波特率发生器**（T1 方式 2 产生波特率）。",
+          "rubric": [
+            { "text": "位数不同（16 位 vs 8 位）", "points": 1 },
+            { "text": "方式 1 需手动重装初值", "points": 1 },
+            { "text": "方式 2 自动重装、无重装误差", "points": 1 },
+            { "text": "定时范围差异", "points": 1 },
+            { "text": "方式 2 用于精确定时 / 波特率发生器", "points": 1 }
+          ]
+        },
+        {
+          "id": "a-4-3",
+          "stem": "画出串行口方式 1 的一帧格式，并说明其波特率如何确定。",
+          "points": 5,
+          "tags": ["串行口"],
+          "answer": "帧格式（**10 位**）：**1 位起始位（0）+ 8 位数据位（低位在前）+ 1 位停止位（1）**\n\n波特率由定时器 T1 的溢出率决定：\n\n**波特率 = (2^SMOD / 32) × T1 溢出率**，其中 T1 溢出率 = fosc / [12 × (256 − X)]\n\nT1 通常工作在方式 2（自动重装）；SMOD 为 PCON 最高位，置 1 时波特率翻倍。",
+          "rubric": [
+            { "text": "起始位 1 位（0）", "points": 1 },
+            { "text": "8 位数据位，低位在前", "points": 1 },
+            { "text": "停止位 1 位（1）/ 共 10 位", "points": 1 },
+            { "text": "写出波特率公式 2^SMOD/32 × 溢出率", "points": 1 },
+            { "text": "说明 T1 方式 2 + 溢出率算法 或 SMOD 翻倍", "points": 1 }
+          ]
+        },
+        {
+          "id": "a-4-4",
+          "stem": "比较数码管静态显示与动态扫描显示的优缺点及适用场合。",
+          "points": 5,
+          "tags": ["数码管"],
+          "answer": "| | 静态显示 | 动态扫描 |\n| --- | --- | --- |\n| I/O 占用 | 每位数码管独占一组段选线，占用多 | 段选线共用，只增加位选线，占用少 |\n| 程序 | 送出段码后无需刷新 | 必须循环扫描刷新 |\n| 亮度 | 高且稳定 | 较低，靠视觉暂留 |\n| 适用 | 位数少（2~3 位） | 位数多（8 位） |\n\n动态扫描时每位停留 1~2 ms，整轮刷新频率**大于 50 Hz** 即不闪烁；扫描前要先消隐（`P0 = 0xFF`）防止拖影。",
+          "rubric": [
+            { "text": "静态：I/O 占用多、无需刷新", "points": 1 },
+            { "text": "动态：I/O 占用少、必须循环扫描", "points": 1 },
+            { "text": "亮度/占空比差异", "points": 1 },
+            { "text": "适用场合：少位用静态、多位用动态", "points": 1 },
+            { "text": "扫描要点：1~2 ms、>50 Hz、先消隐", "points": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-5",
+      "type": "codefill",
+      "title": "五、综合题 · 第 1 题（程序填空）",
+      "desc": "10 分",
+      "questions": [
+        {
+          "id": "a-5-1",
+          "stem": "下面的程序使 P1 口控制的 8 只 LED 从 P1.0 到 P1.7 依次单独点亮，循环不止。请在 ①②③ 处填入正确内容。",
+          "givenTitle": "待补全程序",
+          "code": "#include <reg51.h>\nunsigned char code tab[] = {0xFE,0xFD,0xFB,0xF7,0xEF,0xDF,0xBF,0x7F};\n\nvoid delay(unsigned int t)\n{\n    unsigned int i, j;\n    for(i = 0; i < t; i++)\n        for(j = 0; j < 120; j++);\n}\n\nvoid main(void)\n{\n    unsigned char i;\n    while(1)\n    {\n        for(i = ① ; ② ; ③ )\n        {\n            P1 = tab[i];\n            delay(500);\n        }\n    }\n}",
+          "points": 10,
+          "tags": ["程序分析"],
+          "slots": [
+            { "mark": "①", "accept": ["0"], "points": 3, "explain": "数组下标从 0 开始；写 1 会漏掉第一个灯。" },
+            { "mark": "②", "accept": ["i<8", "i < 8", "i<=7", "i <= 7", "8>i"], "points": 3, "explain": "tab 有 8 个元素，下标 0~7；写 i<=8 会越界读第 9 个元素。" },
+            { "mark": "③", "accept": ["i++", "i=i+1", "++i", "i+=1", "i = i + 1"], "points": 4, "explain": "每轮下标加 1，遍历完 8 个灯。" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-6",
+      "type": "codefill",
+      "title": "五、综合题 · 第 2 题（程序填空）",
+      "desc": "10 分",
+      "questions": [
+        {
+          "id": "a-6-1",
+          "stem": "下面的程序用定时器 T0 方式 1 产生 20 ms 定时中断，每中断一次让计数变量 count 加 1。已知晶振 12 MHz。请在 ①②③④⑤ 处填入正确内容（20 ms 对应初值为 0xB1E0）。",
+          "givenTitle": "待补全程序",
+          "code": "#include <reg51.h>\nunsigned char count = 0;\n\nvoid main(void)\n{\n    TMOD = ① ;\n    TH0  = ② ;\n    TL0  = ③ ;\n    ④ = 1;\n    EA = 1;\n    TR0 = 1;\n    while(1);\n}\n\nvoid t0_isr(void) interrupt 1\n{\n    TH0 = 0xB1;\n    TL0 = 0xE0;\n    ⑤ ;\n}",
+          "points": 10,
+          "tags": ["定时器初值", "程序分析"],
+          "slots": [
+            { "mark": "①", "accept": ["0x01", "0X01", "1"], "points": 2, "explain": "低 4 位 = 0001：T0 方式 1、定时（C/T=0）；高 4 位不用 T1，写 0。0x10 是 T1 的位，写错。" },
+            { "mark": "②", "accept": ["0xB1", "0xb1", "B1H", "177"], "points": 2, "explain": "20 ms = 20000 μs，65536 − 20000 = 45536 = 0xB1E0，高字节 0xB1。" },
+            { "mark": "③", "accept": ["0xE0", "0xe0", "E0H", "224"], "points": 2, "explain": "低字节 0xE0。" },
+            { "mark": "④", "accept": ["ET0", "et0"], "points": 2, "explain": "允许 T0 中断。写 EA 就重复了下一行，不得分。" },
+            { "mark": "⑤", "accept": ["count++", "count=count+1", "count+=1", "++count", "count = count + 1"], "points": 2, "explain": "每次中断计数值加 1。" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-7",
+      "type": "codewrite",
+      "title": "五、综合题 · 第 3 题（程序改写）",
+      "desc": "15 分",
+      "questions": [
+        {
+          "id": "a-7-1",
+          "stem": "下面是一段已经调试通过的程序，它使 P1 口控制的 8 只 LED 从 P1.0 到 P1.7 单向轮流点亮，循环不止。请参照上述程序的写法，改写为：8 只 LED 先从 P1.0 到 P1.7 依次点亮，到达 P1.7 后再从 P1.7 回到 P1.0，如此往返循环。（可修改数组、循环结构或增加变量，要求程序完整、能独立运行）",
+          "givenTitle": "已调试通过的程序",
+          "given": "#include <reg51.h>\nunsigned char code tab[] = {0xFE,0xFD,0xFB,0xF7,0xEF,0xDF,0xBF,0x7F};\n\nvoid delay(unsigned int t)\n{\n    unsigned int i, j;\n    for(i = 0; i < t; i++)\n        for(j = 0; j < 120; j++);\n}\n\nvoid main(void)\n{\n    unsigned char i;\n\n    while(1)\n    {\n        for(i = 0; i < 8; i++)\n        {\n            P1 = tab[i];\n            delay(500);\n        }\n    }\n}",
+          "req": [
+            "8 只 LED 先从 P1.0 到 P1.7 依次点亮",
+            "到达 P1.7 后再从 P1.7 回到 P1.0，往返循环",
+            "程序完整、能独立运行"
+          ],
+          "points": 15,
+          "tags": ["程序分析"],
+          "answer": "**写法一：扩充码表（最省事，推荐）**\n\n```c\n#include <reg51.h>\nunsigned char code tab[] = {0xFE,0xFD,0xFB,0xF7,0xEF,0xDF,0xBF,0x7F,\n                            0xBF,0xDF,0xEF,0xF7,0xFB,0xFD,0xFE};\n\nvoid delay(unsigned int t)\n{\n    unsigned int i, j;\n    for(i = 0; i < t; i++)\n        for(j = 0; j < 120; j++);\n}\n\nvoid main(void)\n{\n    unsigned char i;\n\n    while(1)\n    {\n        for(i = 0; i < 14; i++)     /* 14 个元素，首尾不重复 */\n        {\n            P1 = tab[i];\n            delay(500);\n        }\n    }\n}\n```\n\n数组共 15 个元素：8 个正向 + 7 个反向（去掉重复的 0xFE），所以循环上限是 14。写成 16 个元素（首尾都重复 0xFE）时上限就是 16，同样正确，只是两端多停一拍。\n\n**写法二：方向标志 + 下标加减（不扩充数组）**\n\n```c\n#include <reg51.h>\nunsigned char code tab[] = {0xFE,0xFD,0xFB,0xF7,0xEF,0xDF,0xBF,0x7F};\n\nvoid delay(unsigned int t)\n{\n    unsigned int i, j;\n    for(i = 0; i < t; i++)\n        for(j = 0; j < 120; j++);\n}\n\nvoid main(void)\n{\n    unsigned char pos = 0;\n    bit dir = 0;                    /* 0 = 向下，1 = 向上 */\n\n    while(1)\n    {\n        P1 = tab[pos];\n        delay(500);\n\n        if(dir == 0)\n        {\n            pos++;\n            if(pos >= 7) dir = 1;   /* 到底，转向 */\n        }\n        else\n        {\n            pos--;\n            if(pos == 0) dir = 0;   /* 回到顶，转向 */\n        }\n    }\n}\n```",
+          "rubric": [
+            { "text": "保留原有结构（头文件、delay 函数、while(1)）", "points": 3 },
+            { "text": "能产生往返效果（数组扩充法或方向标志法）", "points": 8 },
+            { "text": "边界处理正确（数组上限算对，或 pos>=7 / pos==0 判断正确）", "points": 3 },
+            { "text": "程序完整可编译（无缺分号、变量已定义）", "points": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}
