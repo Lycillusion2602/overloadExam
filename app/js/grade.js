@@ -9,6 +9,8 @@
 //   normalizeAnswer(s)
 //   questionMax(question, type)
 //   gradeObjective(question, type, answer) → { earned, max, detail }
+//   gradeAttempt(cart, attempt) → 整卷聚合（M3）
+//   weakestTags(byTag, limit=3) → 得分率最低的知识点（M3）
 //
 // detail 的形状（M3 会按它归堆错题）：
 //   { correct: boolean, parts: [{ key, ok, earned, max, given, expected }] }
@@ -185,4 +187,201 @@ export function gradeObjective(question, type, answer) {
   };
 }
 
-export default { normalizeAnswer, questionMax, gradeObjective };
+// ----------------------------------------------------------------------------
+// M3：整卷聚合
+//
+// 主观题（short / codewrite）按 D-04 走自评：attempt.self[qid] 是与 rubric
+// 对齐的布尔数组，勾一项得该项分值。self 里没有这个 qid（不是数组）= 没评过
+// → pending，不计入 earned，但 max 照样计入满分。
+// ----------------------------------------------------------------------------
+
+const SUBJECTIVE_TYPES = new Set(['short', 'codewrite']);
+
+/** 保留两位小数（2.5 分那种）；不用 toFixed，避免字符串化 */
+function round2(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  return Math.round(num * 100) / 100;
+}
+
+/** 评分点分值：非正数 / 缺省一律 0（rubric 没有"默认 1 分"这一说） */
+function rubricPoint(item) {
+  const num = item && Number(item.points);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+}
+
+/** rubric 合计与题目 points 不一致时按比例折到满分（与客观题同一手法） */
+function gradeRubric(question, type, marks) {
+  const rubric = question && Array.isArray(question.rubric) ? question.rubric : [];
+  const max = questionMax(question, type);
+  let raw = 0;
+  let sum = 0;
+
+  rubric.forEach((item, index) => {
+    const points = rubricPoint(item);
+    sum += points;
+    if (marks[index] === true) raw += points;
+  });
+
+  const scale = sum > 0 && max > 0 ? max / sum : 1;
+  return round2(raw * scale);
+}
+
+/**
+ * 一次作答的整卷判分 + 诊断。
+ * 不写库、不改入参；调用方（结果页）负责落盘与错题入库。
+ *
+ * @param {object} cart 卡带数据（cartridges 记录的 data 字段）
+ * @param {object} attempt 作答记录（形状见 exam.js §作答记录形状）
+ * @returns {{
+ *   earned:number, max:number,
+ *   objective:{earned:number,max:number},
+ *   subjective:{earned:number,max:number,pending:number},
+ *   sections:Array<{id:string,title:string,type:string,earned:number,max:number,
+ *     items:Array<{qid:string,earned:number,max:number,state:string}>}>,
+ *   byTag:Record<string,{earned:number,max:number,count:number,wrong:number}>,
+ *   wrong:string[]
+ * }}
+ */
+export function gradeAttempt(cart, attempt) {
+  const runtime = attempt && typeof attempt === 'object' ? attempt : {};
+  const answers = runtime.answers && typeof runtime.answers === 'object' ? runtime.answers : {};
+  const self = runtime.self && typeof runtime.self === 'object' ? runtime.self : {};
+  const rawSections = cart && Array.isArray(cart.sections) ? cart.sections : [];
+
+  const sections = [];
+  // 无原型，标签叫 __proto__ 也不会打穿
+  const byTag = Object.create(null);
+  const wrong = [];
+  let objectiveEarned = 0;
+  let objectiveMax = 0;
+  let subjectiveEarned = 0;
+  let subjectiveMax = 0;
+  let pending = 0;
+
+  for (const section of rawSections) {
+    if (!section || typeof section !== 'object') continue;
+    const type = String(section.type || '');
+    const questions = Array.isArray(section.questions) ? section.questions : [];
+    const isSubjective = SUBJECTIVE_TYPES.has(type);
+    const items = [];
+    let sectionEarned = 0;
+    let sectionMax = 0;
+
+    for (const question of questions) {
+      const qid = String(question && question.id != null ? question.id : '');
+      const max = round2(questionMax(question, type));
+      const tags = Array.isArray(question && question.tags) ? question.tags : [];
+      let earned = 0;
+      let state = 'wrong';
+
+      if (isSubjective) {
+        const marks = Array.isArray(self[qid]) ? self[qid] : null;
+        if (marks === null) {
+          state = 'pending';
+          pending += 1;
+        } else if (max <= 0) {
+          state = 'wrong';
+        } else {
+          earned = gradeRubric(question, type, marks);
+          state = earned >= max - 1e-9 ? 'correct' : (earned > 0 ? 'partial' : 'wrong');
+        }
+        subjectiveEarned += earned;
+        subjectiveMax += max;
+        // 主观题只有自评过才算进错题（没评过是 pending，不算错）
+        if (state !== 'pending' && state !== 'correct') wrong.push(qid);
+      } else {
+        const verdict = gradeObjective(question, type, answers[qid]);
+        earned = round2(verdict.earned);
+        const correct = Boolean(verdict.detail && verdict.detail.correct);
+        state = correct ? 'correct' : (earned > 0 ? 'partial' : 'wrong');
+        objectiveEarned += earned;
+        objectiveMax += max;
+        // 客观题没答/答错/部分得分都算错题（§四：earned < max）
+        if (!correct) wrong.push(qid);
+      }
+
+      // 一题多个标签就各记一次，max 也各记一次（同题在两个知识点上各占一份）
+      for (const raw of tags) {
+        const tag = String(raw == null ? '' : raw);
+        if (tag === '') continue;
+        const cell = byTag[tag] || (byTag[tag] = { earned: 0, max: 0, count: 0, wrong: 0 });
+        cell.earned += earned;
+        cell.max += max;
+        cell.count += 1;
+        if (state !== 'correct' && state !== 'pending') cell.wrong += 1;
+      }
+
+      items.push({ qid, earned: round2(earned), max, state });
+      sectionEarned += earned;
+      sectionMax += max;
+    }
+
+    sections.push({
+      id: String(section.id == null ? '' : section.id),
+      title: String(section.title == null ? '' : section.title),
+      type,
+      earned: round2(sectionEarned),
+      max: round2(sectionMax),
+      items,
+    });
+  }
+
+  for (const tag of Object.keys(byTag)) {
+    byTag[tag].earned = round2(byTag[tag].earned);
+    byTag[tag].max = round2(byTag[tag].max);
+  }
+
+  return {
+    earned: round2(objectiveEarned + subjectiveEarned),
+    max: round2(objectiveMax + subjectiveMax),
+    objective: { earned: round2(objectiveEarned), max: round2(objectiveMax) },
+    subjective: {
+      earned: round2(subjectiveEarned),
+      max: round2(subjectiveMax),
+      pending,
+    },
+    sections,
+    byTag,
+    wrong,
+  };
+}
+
+/**
+ * 最弱的知识点：按得分率升序，只取 max > 0 的。
+ * @param {Record<string,{earned:number,max:number,count:number,wrong:number}>} byTag
+ * @param {number} [limit=3]
+ * @returns {Array<{tag:string, earned:number, max:number, count:number, wrong:number, rate:number}>}
+ */
+export function weakestTags(byTag, limit = 3) {
+  const source = byTag && typeof byTag === 'object' ? byTag : {};
+  const rows = [];
+
+  for (const tag of Object.keys(source)) {
+    const cell = source[tag];
+    if (!cell || typeof cell !== 'object') continue;
+    const max = Number(cell.max);
+    if (!Number.isFinite(max) || max <= 0) continue;
+    const earnedRaw = Number(cell.earned);
+    const earned = Number.isFinite(earnedRaw) ? earnedRaw : 0;
+
+    rows.push({
+      tag,
+      earned: round2(earned),
+      max: round2(max),
+      count: Number(cell.count) || 0,
+      wrong: Number(cell.wrong) || 0,
+      rate: earned / max,
+    });
+  }
+
+  rows.sort((a, b) => a.rate - b.rate
+    || b.count - a.count
+    || a.tag.localeCompare(b.tag, 'zh-Hans-CN'));
+
+  const take = Number(limit);
+  const size = Number.isFinite(take) && take > 0 ? Math.floor(take) : 0;
+  return size > 0 ? rows.slice(0, size) : [];
+}
+
+export default { normalizeAnswer, questionMax, gradeObjective, gradeAttempt, weakestTags };

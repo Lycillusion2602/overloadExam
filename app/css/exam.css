@@ -302,6 +302,48 @@ body.exam-mode .statusbar-left {
   color: var(--accent);
 }
 
+/* 练习模式判定（M2 遗留 3）：错选项整行 6% alert 底 + 左侧竖线转 alert；
+   正确选项标 accent（答对时同理）。6% 是 --alert 的透明度变体，不引入新色相。 */
+.opt.is-wrong {
+  background: rgba(140, 58, 40, .06);
+}
+
+.opt.is-wrong::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--alert);
+}
+
+.opt.is-right {
+  background: var(--surface);
+}
+
+.opt.is-right::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+
+.opt.is-right .opt-dot {
+  border-color: var(--accent);
+}
+
+.opt.is-right .opt-dot::after {
+  background: var(--accent);
+}
+
+.opt.is-right .opt-key {
+  color: var(--accent);
+}
+
 .opt-text {
   flex: 1 1 auto;
   min-width: 0;
@@ -777,39 +819,471 @@ body.exam-mode .answer-cell {
 }
 
 /* --------------------------------------------------------------------------
-   结果页（M3 会整份重写，这里只给骨架排版）
+   结果页（M3）：三栏不变 —— rail 大题导航 / main 诊断 / sheet 交卷信息卡
+   数值依据 ui-direction §10.1（骨架）、§2（字阶）、§5.2（读数）、§5.3（按钮）
    -------------------------------------------------------------------------- */
 
-/* 成绩页是单栏：不摆答题页的侧栏，也不摆卡槽的操作面板 */
-body.result-mode .rail,
-body.result-mode .sheet {
+body.result-mode .deck {
+  height: calc(100vh - 84px);
+}
+
+@supports (height: 100dvh) {
+  body.result-mode .deck {
+    height: calc(100dvh - 84px);
+  }
+}
+
+body.result-mode .main {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 外壳那几块（答题卡 / 计时 / 交卷 / 最近一次）全部让位，sheet 只留结果卡 */
+body.result-mode .sheet > :not(.result-sheet) {
   display: none;
 }
 
-.result-meta {
+.result-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.res-sheet-block {
+  min-width: 0;
+}
+
+.res-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.res-info-row {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 auto;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink-2);
 }
 
-.result-title {
-  font-size: 16px;
-  line-height: 1.5;
+.res-info-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
-.result-figures {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+/* 主区一块一块往下排：相邻非空块之间 24（空块不占位） */
+.res-slot {
+  min-width: 0;
 }
 
-.result-pending {
+.res-slot:not(:empty) ~ .res-slot:not(:empty) {
   margin-top: 24px;
+}
+
+.res-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 待自评条：--surface 面板，不上色块（禁令 4） */
+.res-pending {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.res-pending-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 总分区：26px 等宽，未自评完只出客观分，不出假总分 */
+.res-total-label {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.res-total-score {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.res-total-max {
+  color: var(--ink-2);
+}
+
+.res-total-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* 分块：一条 1px 线起头 */
+.res-block {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.res-block-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.res-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.res-label {
+  margin: 16px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ---- 分大题条：名 / 1px 底槽 + accent 填充 / N/M ---- */
+
+.res-bars {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.res-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  height: 32px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.res-bar-name {
+  min-width: 0;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.res-bar-track {
+  display: block;
+  height: 1px;
+  background: var(--line);
+}
+
+.res-bar-fill {
+  display: block;
+  height: 1px;
+  background: var(--accent);
+}
+
+.res-bar-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: right;
+}
+
+/* ---- 知识点表：得分率升序，前 3 个「薄弱」 ---- */
+
+.res-tags {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.res-tag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 12px;
+  height: 32px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.res-tag-name {
+  min-width: 0;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.res-tag-flag {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--alert);
+}
+
+.res-tag-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ---- 错题列表：一行一题，点开就地看解析 ---- */
+
+.res-wrongs {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.res-wrong-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.res-wrong-row:hover {
+  background: var(--surface);
+}
+
+.res-wrong-no {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.res-wrong-stem {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.res-wrong-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.res-wrong-detail {
+  padding-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.res-wrong-detail .res-label {
+  margin-top: 8px;
+}
+
+.res-wrong-detail .q-ref-body {
+  margin-top: 4px;
+}
+
+/* ---- 主观题自评卡 ---- */
+
+.res-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.res-card + .res-card {
+  margin-top: 16px;
+}
+
+.res-card-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.res-card-score.is-full {
+  color: var(--accent);
+}
+
+/* 卡底那行「本题 3.5 / 5」：勾一个评分点就跟着变 */
+.res-card-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.res-card .q-stem {
+  max-width: none;
+}
+
+/* 折叠：题干默认开、参考答案默认关，用原生 details，不引图标 */
+.res-fold {
+  margin-top: 12px;
+}
+
+.res-fold > summary {
+  display: block;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.res-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.res-fold > summary:hover {
+  color: var(--ink);
+}
+
+.res-fold > .q-stem,
+.res-fold > .q-ref-body {
+  margin-top: 12px;
+}
+
+.res-answer-text {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.res-answer-empty {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* 评分点：一行一个 checkbox，勾选即得分 */
+.res-rubric {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.res-rubric-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.res-rubric-row:first-child {
+  border-top: none;
+}
+
+.res-rubric-box {
+  position: relative;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.res-rubric-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.res-rubric-pts {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ---- rail 大题导航（只读：大题名 + 得分/满分） ---- */
+
+.res-sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  height: 56px;
+  padding: 0 12px;
+}
+
+.res-sec-name {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.res-sec-score {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+/* 得分率 <60% 的数字转 alert（§二） */
+.res-sec-score.is-low {
+  color: var(--alert);
 }
 
 /* --------------------------------------------------------------------------
@@ -840,5 +1314,44 @@ body.result-mode .sheet {
   /* 手机上状态栏只有 1fr 宽：只留「已保存 · N 秒前」 */
   body.exam-mode .st-mode {
     display: none;
+  }
+
+  /* 结果页：单栏、整页滚（不钉视口），交卷信息卡落到 main 下面 */
+  body.result-mode .deck {
+    height: auto;
+  }
+
+  body.result-mode .main {
+    overflow: visible;
+  }
+
+  body.result-mode .sheet {
+    position: static;
+    flex: 0 0 auto;
+    height: auto;
+    transform: none;
+    visibility: visible;
+    max-height: none;
+    overflow-y: visible;
+    padding: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  body.result-mode .statusbar-drawer {
+    display: none;
+  }
+
+  .res-sec {
+    flex: 0 0 auto;
+    width: 160px;
+  }
+
+  .res-bar {
+    grid-template-columns: minmax(0, 96px) minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .res-card {
+    padding: 12px 16px;
   }
 }

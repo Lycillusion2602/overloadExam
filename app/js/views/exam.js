@@ -349,6 +349,43 @@ export function examView(el, params) {
     }
   }
 
+  /**
+   * 练习模式的选项着色（M2 遗留 3）：
+   *   错选项整行 6% alert 底 + 左侧竖线转 alert；正确选项标 accent（答对时同理）。
+   * 只在练习模式生效；考试模式一个格子都不上色。
+   */
+  function paintOptionMarks(entry) {
+    const box = el.querySelector('.q-options');
+    if (!box) return;
+
+    for (const row of box.querySelectorAll('.opt')) row.classList.remove('is-right', 'is-wrong');
+    if (state.mode !== 'practice') return;
+
+    const verdict = state.verdicts[entry.qid];
+    if (!verdict
+      || !verdict.detail
+      || !Array.isArray(verdict.detail.parts)
+      || verdict.detail.parts.length === 0) return;
+
+    const answer = answerOf(entry);
+    const upper = (item) => String(item == null ? '' : item).trim().toUpperCase();
+    const expectedList = entry.type === 'multi'
+      ? (Array.isArray(entry.question.answer) ? entry.question.answer : [])
+      : [entry.question.answer];
+    const givenList = entry.type === 'multi'
+      ? (Array.isArray(answer) ? answer : [])
+      : [answer];
+    const expected = new Set(expectedList.map(upper));
+    const given = new Set(givenList.filter((item) => typeof item === 'string').map(upper));
+    const ok = Boolean(verdict.detail.correct);
+
+    for (const row of box.querySelectorAll('.opt')) {
+      const letter = String(row.dataset.key || '').toUpperCase();
+      if (expected.has(letter)) row.classList.add('is-right');
+      else if (!ok && given.has(letter)) row.classList.add('is-wrong');
+    }
+  }
+
   /* ---- 交互：选项 / 填空 / 标记 ---- */
 
   function syncOptions(entry) {
@@ -461,6 +498,50 @@ export function examView(el, params) {
     paintRail();
   }
 
+  /**
+   * 输入即落盘，**不判定**。判定仍然只发生在 blur / Enter。
+   *
+   * 填空 / 代码填空这两类是短串，直接 save() 不做 400ms debounce：
+   * 实测（M3）debounce 窗口内刷新，pagehide 里补的那次写来不及提交，
+   * 答案会丢；而这两类一次写入只有几 KB，逐键写代价可以忽略。
+   * 简答 / 改写的长文本仍走 400ms debounce（buildTextarea 里的 markDirty）。
+   *
+   * 答题卡只在「有没有答」发生变化时重画，免得每敲一个字重建 48 个格子。
+   */
+  function draftFill(entry) {
+    if (!state.attempt || state.attempt.status !== 'active') return;
+    const box = el.querySelector('.q-stem');
+    if (!box) return;
+    const before = isAnswered(entry);
+    const value = {};
+    for (const input of box.querySelectorAll('.blank-input')) {
+      value[`b${input.dataset.index}`] = input.value;
+    }
+    state.attempt.answers[entry.qid] = value;
+    save();
+    if (isAnswered(entry) !== before) {
+      paintSheet();
+      paintRail();
+    }
+  }
+
+  function draftSlots(entry) {
+    if (!state.attempt || state.attempt.status !== 'active') return;
+    const box = el.querySelector('.q-codefill');
+    if (!box) return;
+    const before = isAnswered(entry);
+    const value = {};
+    for (const input of box.querySelectorAll('.slot-input')) {
+      value[input.dataset.mark] = input.value;
+    }
+    state.attempt.answers[entry.qid] = value;
+    save();
+    if (isAnswered(entry) !== before) {
+      paintSheet();
+      paintRail();
+    }
+  }
+
   /* ---- 渲染：题干 ---- */
 
   function buildBlankInput(entry, index) {
@@ -478,6 +559,7 @@ export function examView(el, params) {
     input.value = saved;
 
     const commit = () => commitFill(entry);
+    input.addEventListener('input', () => draftFill(entry));
     input.addEventListener('blur', commit);
     input.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter') return;
@@ -596,6 +678,7 @@ export function examView(el, params) {
     input.value = answers && typeof answers[mark] === 'string' ? answers[mark] : '';
 
     const commit = () => commitSlots(entry);
+    input.addEventListener('input', () => draftSlots(entry));
     input.addEventListener('blur', commit);
     input.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter') return;
@@ -894,6 +977,7 @@ export function examView(el, params) {
     const tail = el.querySelector('.q-tail');
     if (!tail) return;
     tail.replaceChildren(...tailNodes(entry, options || {}));
+    paintOptionMarks(entry);
   }
 
   /* ---- 渲染：题头 / 导航 / 整题 ---- */
@@ -958,6 +1042,7 @@ export function examView(el, params) {
       return;
     }
     el.replaceChildren(buildQuestion(entry));
+    paintOptionMarks(entry);
     if (el.scrollTop) el.scrollTop = 0;
   }
 
