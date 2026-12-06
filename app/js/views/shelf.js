@@ -1,15 +1,29 @@
 // ============================================================================
-// views/shelf.js —— 卡槽（v4 米白工作台）
-//   左 rail  = 卡带索引（两行字 + 序号，不画拟物）
+// views/shelf.js —— 卡槽（v4.1 米白工作台 · M1 接真实卡带）
+//   左 rail  = 卡带索引（两号字 + 序号，不画拟物）
 //   中 main  = 当前选中卡带的卷头 / 读数条 / 操作行（0 卡带换成上机三步）
 //   右 sheet = 答题卡 · 计时 · 交卷 · 最近一次（手机上变底部抽屉）
+//
+// M1 起这个视图还负责插卡：顶栏「插卡」、整页拖放、校验失败的错误面板、
+// 同 id 覆盖前的内联确认条。卡带一律当外部数据：只用 textContent，不拼 HTML。
 // 选中项存 sessionStorage['overload.selectedCartId']，刷新不丢，无有效值取第一张。
-// 仍然只读不写：不进卷、不判分，那是 M1/M2。
+// 不进卷、不判分，那是 M2/M3。
 // ============================================================================
 
 import { db } from '../db.js';
+import {
+  CartInstallError,
+  installCart,
+  isCartTooLarge,
+  listCarts,
+  loadBuiltin,
+  validateCart,
+} from '../cart.js';
+import { countQuestions } from '../cart-rules.mjs';
 
 const SELECTED_KEY = 'overload.selectedCartId';
+const HINT = '↑↓ 切换卡带 · 1-4 选项 · Enter 下一题 · F 标记';
+const MAX_ERRORS_SHOWN = 5;
 
 /** 造元素：文本一律 textContent，卡带里有什么都不怕 */
 function node(tag, className, text) {
@@ -21,17 +35,6 @@ function node(tag, className, text) {
 
 const pad2 = (value) => String(value).padStart(2, '0');
 
-/** 题量：只数结构，不做任何业务判断 */
-function countQuestions(data) {
-  const sections = data && Array.isArray(data.sections) ? data.sections : [];
-  let total = 0;
-  for (const section of sections) {
-    const questions = section && Array.isArray(section.questions) ? section.questions : [];
-    total += questions.length;
-  }
-  return total;
-}
-
 function cartTitle(record) {
   const data = record.data || {};
   const meta = record.meta || {};
@@ -42,6 +45,10 @@ function cartSubject(record) {
   const data = record.data || {};
   const meta = record.meta || {};
   return data.subject || meta.subject || '';
+}
+
+function cartDuration(record) {
+  return firstNumber([record.data && record.data.duration, record.meta && record.meta.duration]);
 }
 
 function firstNumber(list) {
@@ -127,7 +134,7 @@ function shortDate(record) {
 }
 
 /* --------------------------------------------------------------------------
-   rail：卡带索引条目
+   rail：卡带索引条目（§5.1）
    -------------------------------------------------------------------------- */
 
 function buildRow(record, index, selectedId) {
@@ -148,7 +155,7 @@ function buildRow(record, index, selectedId) {
   body.append(node('span', 'rail-name', title));
 
   const questions = countQuestions(record.data);
-  const duration = firstNumber([record.data && record.data.duration, record.meta && record.meta.duration]);
+  const duration = cartDuration(record);
   const metaLine = [
     cartSubject(record),
     `${questions} 题`,
@@ -158,6 +165,54 @@ function buildRow(record, index, selectedId) {
 
   row.append(body, node('span', 'rail-dot'));
   return row;
+}
+
+/* --------------------------------------------------------------------------
+   导入反馈：错误面板 + 覆盖确认条（都不用原生 confirm / alert）
+   -------------------------------------------------------------------------- */
+
+function buildErrorPanel(info, onClose) {
+  const box = node('section', 'fail notice');
+  box.setAttribute('role', 'alert');
+
+  box.append(node('p', 'fail-label', `插卡失败 · ${info.fileName}`));
+
+  const list = node('ul', 'fail-list');
+  const shown = info.errors.slice(0, MAX_ERRORS_SHOWN);
+  for (const error of shown) {
+    const where = error.qid || error.path || '-';
+    list.append(node('li', 'fail-item', `${where} · ${error.message}`));
+  }
+  box.append(list);
+
+  const hidden = info.errors.length - shown.length;
+  if (hidden > 0) {
+    box.append(node('p', 'fail-more', `还有 ${hidden} 条未显示（共 ${info.errors.length} 条）`));
+  }
+
+  const close = node('button', 'link fail-close', '关闭');
+  close.type = 'button';
+  close.addEventListener('click', onClose);
+  box.append(close);
+
+  return box;
+}
+
+function buildConfirmBar(pending, onReplace, onCancel) {
+  const bar = node('div', 'confirm notice');
+
+  bar.append(node('p', 'confirm-text', `「${pending.cart.title}」已在卡槽，覆盖它？`));
+
+  const replace = node('button', 'btn btn--secondary btn--compact', '覆盖');
+  replace.type = 'button';
+  replace.addEventListener('click', onReplace);
+
+  const cancel = node('button', 'link', '取消');
+  cancel.type = 'button';
+  cancel.addEventListener('click', onCancel);
+
+  bar.append(replace, cancel);
+  return bar;
 }
 
 /* --------------------------------------------------------------------------
@@ -171,24 +226,30 @@ function reading(label, value, isZero) {
   return cell;
 }
 
-function buildHead(record, index) {
+function buildHead(record) {
   const head = node('div', 'cart-head');
   head.append(node('h1', 'cart-title', cartTitle(record)));
 
   const questions = countQuestions(record.data);
-  const duration = firstNumber([record.data && record.data.duration, record.meta && record.meta.duration]);
+  const duration = cartDuration(record);
   const metaLine = [
     cartSubject(record),
     `${questions} 题`,
     Number.isFinite(duration) ? `${duration} 分钟` : '',
   ].filter(Boolean).join(' · ');
   head.append(node('p', 'cart-meta', metaLine));
+
+  const note = record.data && record.data.note;
+  if (typeof note === 'string' && note.trim() !== '') {
+    head.append(node('p', 'cart-note', note));
+  }
+
   return head;
 }
 
 function buildReadings(record, state) {
   const questions = countQuestions(record.data);
-  const duration = firstNumber([record.data && record.data.duration, record.meta && record.meta.duration]);
+  const duration = cartDuration(record);
   const total = firstNumber([record.data && record.data.totalScore, record.meta && record.meta.totalScore]);
   const last = scoreOf(latestAttempt(state.attempts, record.id));
 
@@ -202,26 +263,25 @@ function buildReadings(record, state) {
   return band;
 }
 
+/** 三个动作 M2/M4 才接通：disabled 且必须看得出是禁用态（CSS 里 opacity .45） */
+function actionButton(className, label, reason) {
+  const button = node('button', className, label);
+  button.type = 'button';
+  button.disabled = true;
+  button.setAttribute('aria-disabled', 'true');
+  button.title = reason;
+  return button;
+}
+
 function buildActions() {
   const row = node('div', 'actions');
 
-  const start = node('button', 'btn btn--primary', '开始考试');
-  start.type = 'button';
-  start.disabled = true;
-  start.setAttribute('aria-disabled', 'true');
-  start.title = '待 M1 接通';
-
-  const practice = node('button', 'btn btn--secondary', '练习模式');
-  practice.type = 'button';
-  practice.disabled = true;
-  practice.setAttribute('aria-disabled', 'true');
-  practice.title = '待 M1 接通';
+  row.append(actionButton('btn btn--primary', '开始考试', '待 M2 接通'));
+  row.append(actionButton('btn btn--secondary', '练习', '待 M2 接通'));
 
   // 第三个只能是文字链，不许出现第二个实底按钮
-  const retry = node('a', 'link', '错题重练');
-  retry.href = '#/wrong';
+  row.append(actionButton('link', '错题重练', '待 M4 接通'));
 
-  row.append(start, practice, retry);
   return row;
 }
 
@@ -294,21 +354,40 @@ export function shelfView(el) {
   const sheetClock = document.getElementById('sheet-clock');
   const sheetRecent = document.getElementById('sheet-recent');
   const drawerButton = document.getElementById('drawer-btn');
+  const hintEl = document.getElementById('hint');
+  const veil = document.getElementById('drop-veil');
+  const toastEl = document.getElementById('toast');
 
   const state = {
     list: [],
     selectedId: null,
     attempts: [],
     wrong: [],
+    error: null,   // { fileName, errors[] }
+    confirm: null, // { fileName, cart }
   };
 
   const inner = node('div', 'main-inner');
   el.replaceChildren(inner);
+  inner.replaceChildren(node('p', 'empty-label', '读取卡带…'));
 
   const activeIndex = () => {
     const at = state.list.findIndex((record) => record && record.id === state.selectedId);
     return at < 0 ? 0 : at;
   };
+
+  /* ---- 提示条 ---- */
+
+  let toastTimer = 0;
+  function toast(message, duration = 2600) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toastEl.hidden = true;
+    }, duration);
+  }
 
   /* ---- rail ---- */
 
@@ -346,21 +425,37 @@ export function shelfView(el) {
   /* ---- main ---- */
 
   function paintMain() {
-    if (state.list.length === 0) {
-      inner.classList.add('is-empty');
-      inner.replaceChildren(node('p', 'empty-label', '上机三步'), buildSteps());
-      return;
+    const blocks = [];
+
+    if (state.error) {
+      blocks.push(buildErrorPanel(state.error, () => {
+        state.error = null;
+        paintMain();
+      }));
     }
 
-    inner.classList.remove('is-empty');
-    const at = activeIndex();
-    const record = state.list[at];
+    if (state.confirm) {
+      const pending = state.confirm;
+      blocks.push(buildConfirmBar(
+        pending,
+        () => commit(pending.cart, pending.fileName),
+        () => {
+          state.confirm = null;
+          paintMain();
+        }
+      ));
+    }
 
-    inner.replaceChildren(
-      buildHead(record, at),
-      buildReadings(record, state),
-      buildActions()
-    );
+    if (state.list.length === 0) {
+      inner.classList.add('is-empty');
+      blocks.push(node('p', 'empty-label', '上机三步'), buildSteps());
+    } else {
+      inner.classList.remove('is-empty');
+      const record = state.list[activeIndex()];
+      blocks.push(buildHead(record), buildReadings(record, state), buildActions());
+    }
+
+    inner.replaceChildren(...blocks);
   }
 
   /* ---- sheet ---- */
@@ -380,10 +475,7 @@ export function shelfView(el) {
       answerGrid.replaceChildren(...cells);
     }
 
-    const duration = record
-      ? firstNumber([record.data && record.data.duration, record.meta && record.meta.duration])
-      : null;
-    const clock = clockOf(duration);
+    const clock = clockOf(record ? cartDuration(record) : null);
     if (sheetClock) sheetClock.textContent = clock || '—';
 
     const last = record ? latestAttempt(state.attempts, record.id) : null;
@@ -430,8 +522,16 @@ export function shelfView(el) {
     else if (event.key === 'ArrowUp') next = Math.max(0, at - 1);
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = state.list.length - 1;
-    else if (event.key === 'Escape') { setDrawer(false); return; }
-    else return;
+    else if (event.key === 'Escape') {
+      if (state.confirm || state.error) {
+        state.confirm = null;
+        state.error = null;
+        paintMain();
+        return;
+      }
+      setDrawer(false);
+      return;
+    } else return;
 
     event.preventDefault();
     if (next === at) return;
@@ -469,6 +569,177 @@ export function shelfView(el) {
     if (location.hash !== '#/shelf') location.hash = '#/shelf';
   }
 
+  /* ---- 插卡：读文件 → 校验 → 入库 ---- */
+
+  function showError(fileName, errors) {
+    state.confirm = null;
+    state.error = { fileName, errors: Array.isArray(errors) && errors.length > 0 ? errors : [{ path: '-', message: '未知错误' }] };
+    paintMain();
+  }
+
+  async function ingest(file) {
+    if (!alive || !file) return;
+
+    const fileName = String(file.name || '未命名文件');
+
+    if (isCartTooLarge(file.size)) {
+      toast('卡带过大 · 上限 5MB，没有插进去。');
+      return;
+    }
+
+    let text;
+    try {
+      text = await file.text();
+    } catch (err) {
+      showError(fileName, [{ path: 'file', message: `读不到文件内容：${err && err.message ? err.message : err}` }]);
+      return;
+    }
+    if (!alive) return;
+
+    let raw;
+    try {
+      raw = JSON.parse(text);
+    } catch (err) {
+      showError(fileName, [{ path: 'file', message: `不是合法 JSON：${err.message}` }]);
+      return;
+    }
+
+    // 校验不过绝不入库：错误面板就摆在这儿
+    const checked = validateCart(raw);
+    if (!checked.ok) {
+      showError(fileName, checked.errors);
+      return;
+    }
+
+    const cart = checked.cart;
+
+    let existing = null;
+    try {
+      existing = await db.get('cartridges', cart.id);
+    } catch (err) {
+      console.warn('[shelf] 查重失败，按新卡带处理', err);
+    }
+    if (!alive) return;
+
+    if (existing) {
+      state.error = null;
+      state.confirm = { fileName, cart };
+      paintMain();
+      return;
+    }
+
+    await commit(cart, fileName);
+  }
+
+  async function commit(cart, fileName) {
+    try {
+      await installCart(cart, `file:${fileName}`);
+    } catch (err) {
+      const errors = err instanceof CartInstallError
+        ? err.errors
+        : [{ path: 'cart', message: err && err.message ? err.message : String(err) }];
+      showError(fileName, errors);
+      return;
+    }
+    if (!alive) return;
+
+    state.error = null;
+    state.confirm = null;
+
+    try {
+      await refresh(cart.id);
+    } catch (err) {
+      console.error('[shelf] 插卡后重读失败', err);
+      showError(fileName, [{ path: 'cart', message: '写进去了，但重读卡槽失败，刷新一下试试' }]);
+      return;
+    }
+    if (!alive) return;
+
+    toast(`已插卡 · ${cart.title} · ${countQuestions(cart)} 题`);
+  }
+
+  /* ---- 拖放：整页接文件 ---- */
+
+  let dragDepth = 0;
+
+  const hasFiles = (event) => {
+    const dt = event.dataTransfer;
+    if (!dt) return false;
+    const types = dt.types;
+    if (!types) return false;
+    for (const type of types) {
+      if (type === 'Files') return true;
+    }
+    return false;
+  };
+
+  function showVeil(shown) {
+    if (!veil) return;
+    veil.hidden = !shown;
+  }
+
+  function onDragEnter(event) {
+    if (!alive || !hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth += 1;
+    showVeil(true);
+  }
+
+  function onDragOver(event) {
+    if (!alive || !hasFiles(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+  }
+
+  function onDragLeave(event) {
+    if (!alive || !hasFiles(event)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) showVeil(false);
+  }
+
+  function onDrop(event) {
+    if (!alive || !hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth = 0;
+    showVeil(false);
+
+    const list = event.dataTransfer && event.dataTransfer.files;
+    if (!list || list.length === 0) return;
+    if (list.length > 1) toast('一次只插一张卡带，先用了第一个文件。');
+    ingest(list[0]);
+  }
+
+  /* ---- 顶栏「插卡」：接管 main.js 的占位链路 ---- */
+
+  function wireImportControls() {
+    const button = document.getElementById('import-btn');
+    const input = document.getElementById('import-input');
+    if (!button || !input) return () => {};
+
+    // main.js（M0）给这两个节点挂了占位监听：选完文件只弹「导入器还未接通」。
+    // 本轮不许改 main.js，所以换节点——旧节点带着旧监听一起退场，新节点归这里管。
+    const freshButton = button.cloneNode(true);
+    const freshInput = input.cloneNode(true);
+    button.replaceWith(freshButton);
+    input.replaceWith(freshInput);
+    freshInput.value = '';
+
+    const onPick = () => freshInput.click();
+    const onChange = () => {
+      const file = freshInput.files && freshInput.files[0];
+      freshInput.value = '';
+      if (file) ingest(file);
+    };
+
+    freshButton.addEventListener('click', onPick);
+    freshInput.addEventListener('change', onChange);
+
+    return () => {
+      freshButton.removeEventListener('click', onPick);
+      freshInput.removeEventListener('change', onChange);
+    };
+  }
+
   /* ---- 手机抽屉 ---- */
 
   function setDrawer(open) {
@@ -481,6 +752,30 @@ export function shelfView(el) {
     setDrawer(document.body.dataset.drawer !== 'open');
   }
 
+  /* ---- 读库 ---- */
+
+  async function refresh(selectId) {
+    const list = await listCarts();
+    const [wrongList, attemptList] = await Promise.all([
+      db.all('wrong').catch(() => []),
+      db.all('attempts').catch(() => []),
+    ]);
+    if (!alive) return;
+
+    state.list = Array.isArray(list) ? list : [];
+    state.wrong = Array.isArray(wrongList) ? wrongList : [];
+    state.attempts = Array.isArray(attemptList) ? attemptList : [];
+
+    const stored = selectId || readSelection();
+    state.selectedId = resolveSelection(state.list, stored);
+    if (state.selectedId) writeSelection(state.selectedId);
+    else writeSelection(null);
+
+    paintRail();
+    paintMain();
+    paintSheet();
+  }
+
   document.addEventListener('keydown', onKeydown);
   if (railList) {
     railList.removeEventListener('click', onOrphanRailClick);
@@ -488,27 +783,23 @@ export function shelfView(el) {
   }
   if (drawerButton) drawerButton.addEventListener('click', onDrawerClick);
 
-  db.all('cartridges')
-    .then(async (records) => {
-      const list = Array.isArray(records) ? records : [];
+  window.addEventListener('dragenter', onDragEnter);
+  window.addEventListener('dragover', onDragOver);
+  window.addEventListener('dragleave', onDragLeave);
+  window.addEventListener('drop', onDrop);
 
-      const [wrongList, attemptList] = await Promise.all([
-        db.all('wrong').catch(() => []),
-        db.all('attempts').catch(() => []),
-      ]);
-      if (!alive) return;
+  const unwireImport = wireImportControls();
 
-      state.list = list;
-      state.wrong = Array.isArray(wrongList) ? wrongList : [];
-      state.attempts = Array.isArray(attemptList) ? attemptList : [];
+  if (hintEl) hintEl.textContent = HINT;
 
-      const stored = readSelection();
-      state.selectedId = resolveSelection(list, stored);
-      if (state.selectedId && state.selectedId !== stored) writeSelection(state.selectedId);
-
-      paintRail();
-      paintMain();
-      paintSheet();
+  // 内置卡带先入库，再读目录：index.json 不存在时 loadBuiltin 自己静默返回
+  loadBuiltin()
+    .catch((err) => {
+      console.warn('[shelf] 内置卡带装载失败', err);
+    })
+    .then(() => {
+      if (!alive) return null;
+      return refresh();
     })
     .catch((err) => {
       if (!alive) return;
@@ -530,6 +821,14 @@ export function shelfView(el) {
       railList.addEventListener('click', onOrphanRailClick);
     }
     if (drawerButton) drawerButton.removeEventListener('click', onDrawerClick);
+    window.removeEventListener('dragenter', onDragEnter);
+    window.removeEventListener('dragover', onDragOver);
+    window.removeEventListener('dragleave', onDragLeave);
+    window.removeEventListener('drop', onDrop);
+    unwireImport();
+    showVeil(false);
+    window.clearTimeout(toastTimer);
+    if (toastEl) toastEl.hidden = true;
     setDrawer(false);
   };
 }

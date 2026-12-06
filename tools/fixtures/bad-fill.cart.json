@@ -1,0 +1,174 @@
+{
+  "format": "overload-cartridge/1",
+  "id": "bad-fill",
+  "title": "坏样本 · 填空占位多一个",
+  "subject": "单片机原理及接口技术",
+  "duration": 20,
+  "totalScore": 15,
+  "date": "2026-12-05",
+  "note": "M1 验收样例：5 题，覆盖 single / fill / judge / short / codefill",
+  "tags": [
+    "演示",
+    "期末"
+  ],
+  "sections": [
+    {
+      "id": "a-1",
+      "type": "single",
+      "title": "一、选择题",
+      "desc": "每题 2 分，共 2 分",
+      "questions": [
+        {
+          "id": "a-1-1",
+          "stem": "MCS-51 单片机中，程序计数器 PC 的位数是（　　）",
+          "options": [
+            "8 位",
+            "12 位",
+            "16 位",
+            "32 位"
+          ],
+          "answer": "C",
+          "points": 2,
+          "tags": [
+            "单片机结构"
+          ],
+          "explain": "PC 为 16 位，可寻址 64KB 的程序存储器空间。"
+        }
+      ]
+    },
+    {
+      "id": "a-2",
+      "type": "fill",
+      "title": "二、填空题",
+      "desc": "每空 1 分，共 2 分",
+      "questions": [
+        {
+          "id": "a-2-1",
+          "stem": "单片机是把 CPU、{{}}、{{}} 、{{}} 以及定时器/计数器、中断系统集成在一块芯片上的微型计算机。",
+          "blanks": [
+            {
+              "accept": [
+                "存储器",
+                "RAM和ROM",
+                "ROM和RAM",
+                "存储器（RAM/ROM）"
+              ],
+              "tags": [
+                "存储器结构"
+              ]
+            },
+            {
+              "accept": [
+                "I/O接口",
+                "IO接口",
+                "输入输出接口"
+              ],
+              "tags": [
+                "并行口"
+              ]
+            }
+          ],
+          "tags": [
+            "单片机结构"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-3",
+      "type": "judge",
+      "title": "三、判断题",
+      "desc": "每题 1 分，共 1 分",
+      "questions": [
+        {
+          "id": "a-3-1",
+          "stem": "定时器的工作方式由 TMOD 寄存器决定。",
+          "answer": true,
+          "points": 1,
+          "tags": [
+            "定时器方式"
+          ],
+          "explain": "TMOD 的低 4 位配置 T0、高 4 位配置 T1，共 4 种工作方式。"
+        }
+      ]
+    },
+    {
+      "id": "a-4",
+      "type": "short",
+      "title": "四、简答题",
+      "desc": "共 4 分",
+      "questions": [
+        {
+          "id": "a-4-1",
+          "stem": "简述单片机响应中断的三个条件。",
+          "points": 4,
+          "tags": [
+            "中断系统"
+          ],
+          "answer": "① **EA = 1**，总中断开放；② 对应中断源的允许位为 1；③ 当前指令执行完毕，且没有同级或更高级的中断正在服务。",
+          "rubric": [
+            {
+              "text": "EA = 1（总中断开放）",
+              "points": 2
+            },
+            {
+              "text": "中断源允许位为 1",
+              "points": 1
+            },
+            {
+              "text": "当前指令执行完毕，且无同级/高级中断在服务",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-5",
+      "type": "codefill",
+      "title": "五、程序填空",
+      "desc": "每空 2 分，共 6 分",
+      "questions": [
+        {
+          "id": "a-5-1",
+          "stem": "下面的程序让 P1 口低四位依次点亮，请在 ①②③ 处填入正确内容。",
+          "givenTitle": "待补全程序",
+          "code": "void main(void)\n{\n    unsigned char i;\n    while(1)\n    {\n        for(i = ① ; ② ; ③ )\n        {\n            P1 = ~i;\n            delay(200);\n        }\n    }\n}",
+          "slots": [
+            {
+              "mark": "①",
+              "accept": [
+                "0x01",
+                "1"
+              ],
+              "points": 2,
+              "explain": "从 P1.0 开始，先点亮最低位"
+            },
+            {
+              "mark": "②",
+              "accept": [
+                "i<0x10",
+                "i < 0x10",
+                "i<16"
+              ],
+              "points": 2
+            },
+            {
+              "mark": "③",
+              "accept": [
+                "i=i<<1",
+                "i<<=1",
+                "i<<1"
+              ],
+              "points": 2
+            }
+          ],
+          "points": 6,
+          "tags": [
+            "程序分析"
+          ]
+        }
+      ]
+    }
+  ]
+}

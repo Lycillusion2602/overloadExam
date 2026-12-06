@@ -131,11 +131,16 @@ body {
   min-width: 0;
 }
 
+/* 导航项：下划线就是这一格自己的 border-bottom（2px，box-sizing: border-box）。
+   伪元素 left:0/right:0 那种写法会让 2px 线掉到顶栏 1px 分隔线下面去，左右也靠拉伸，
+   现在线跟着文字盒走：左端 = 文字左缘，行 54–55 正好压在分隔线上。 */
 .nav-item {
   position: relative;
   display: inline-flex;
   align-items: center;
   height: 56px;
+  box-sizing: border-box;
+  border-bottom: 2px solid transparent;
   font-size: 13px;
   font-weight: 500;
   color: var(--ink-2);
@@ -150,16 +155,7 @@ body {
 
 .nav-item[aria-current="page"] {
   color: var(--ink);
-}
-
-.nav-item[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .topbar-side {
@@ -300,29 +296,14 @@ body {
   background: var(--accent);
 }
 
-/* 0 卡带：收成 44px，只留一条居中的 1px 竖向虚线，不写字 */
+/* 0 卡带：整条 rail 收起来，不占位（v4.1 的 44px 虚线窄条作废） */
 .rail.is-empty {
-  flex: 0 0 44px;
-  width: 44px;
-  align-items: center;
-}
-
-.rail.is-empty .rail-head,
-.rail.is-empty .rail-list,
-.rail-empty {
   display: none;
 }
 
-.rail.is-empty::after {
-  content: "";
-  flex: 1 1 auto;
-  width: 1px;
-  margin: 16px 0;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(42,35,28,.22) 0 4px,
-    transparent 4px 8px
-  );
+/* 旧版竖排 EMPTY 节点还留在 index.html 里，这里让它永远不出现 */
+.rail-empty {
+  display: none;
 }
 
 /* 主区：--bg 底，内容 680 封顶，左右边距相等 */
@@ -358,7 +339,7 @@ body {
 
 .main-inner.is-empty {
   justify-content: flex-start;
-  gap: 24px;
+  gap: 0;
 }
 
 /* 卷头 */
@@ -377,6 +358,13 @@ body {
 
 .cart-meta {
   margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.cart-note {
+  margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink-2);
@@ -488,7 +476,9 @@ body {
   transform: translateY(1px);
 }
 
+/* 禁用态：不透明度 .45 + not-allowed。看起来能按的按钮一律算不合格 */
 .btn:disabled {
+  opacity: .45;
   cursor: not-allowed;
 }
 
@@ -513,8 +503,14 @@ body {
   transition: color 150ms ease;
 }
 
-.link:hover {
+.link:not(:disabled):hover {
   color: var(--ink);
+}
+
+.link:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  text-decoration-color: var(--ink-2);
 }
 
 /* 交卷：主按钮形制（满宽、48 高、圆角 4）。它现在是 disabled，填充降成面板色，
@@ -535,7 +531,7 @@ body {
    -------------------------------------------------------------------------- */
 
 .empty-label {
-  margin: 0;
+  margin: 0 0 24px;
   font-size: 13px;
   font-weight: 500;
   color: var(--ink-2);
@@ -801,6 +797,72 @@ body {
   font-size: 13px;
   font-weight: 500;
   color: var(--alert);
+}
+
+/* 浮在内容流里的提示块（插卡失败面板 / 覆盖确认条）统一的下边距 */
+.notice {
+  margin: 0 0 24px;
+}
+
+/* 插卡失败：文件名在标题里，下面逐条列错误（前 5 条），不弹 alert */
+.fail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fail-item {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.fail-more {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.fail-close {
+  margin-top: 12px;
+}
+
+/* 同 id 覆盖前的内联确认条 —— 不用原生 confirm */
+.confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.confirm-text {
+  margin: 0 auto 0 0;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   拖放插卡的整页描边（只在拖文件时出现，2px accent，内描边）
+   -------------------------------------------------------------------------- */
+
+.drop-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  border: 2px solid var(--accent);
+  pointer-events: none;
 }
 
 /* --------------------------------------------------------------------------
