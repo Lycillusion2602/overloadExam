@@ -25,6 +25,7 @@ const OBJECTIVE = new Set(['single', 'multi', 'judge', 'fill', 'codefill']);
 const SAVE_DEBOUNCE = 400;
 const ALERT_MS = 5 * 60 * 1000;
 const HINT = '1-4 选项 · ↑↓ 上下题 · F 标记 · Enter 下一题 · Ctrl+Enter 交卷';
+const JUMP_KEY = 'overload.jumpTo';
 
 /** 造元素：文本一律 textContent */
 function node(tag, className, text) {
@@ -197,7 +198,29 @@ export function examView(el, params) {
       answers: {},
       flags: [],
       self: {},
+      // 重练卡带（drill- 前缀）标一下：结果页据此跳过错题入库与统计
+      ...(String(state.cartId).startsWith('drill-') ? { isDrill: true } : {}),
     };
+  }
+
+  /** 错题本「去原卷」留下的一次性跳转目标：只认本卷、只认存在的题 */
+  function applyJump() {
+    let target = null;
+    try {
+      const raw = sessionStorage.getItem(JUMP_KEY);
+      if (raw) sessionStorage.removeItem(JUMP_KEY);
+      if (raw) target = JSON.parse(raw);
+    } catch (err) {
+      return;
+    }
+    if (!target || typeof target !== 'object') return;
+    if (String(target.cartId || '') !== state.cartId) return;
+
+    const qid = String(target.qid || '');
+    if (!state.index.has(qid) || state.attempt.cursor === qid) return;
+
+    state.attempt.cursor = qid;
+    save();
   }
 
   /** 恢复旧记录时对齐当前卡带：题序重建、答案只留还存在的题 */
@@ -1421,6 +1444,8 @@ export function examView(el, params) {
       location.hash = `#/result/${state.attempt.id}`;
       return;
     }
+
+    applyJump();
 
     document.body.classList.add('exam-mode');
     if (shell.answerGrid) shell.answerGrid.removeAttribute('aria-hidden');

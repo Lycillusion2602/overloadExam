@@ -1,0 +1,437 @@
+/* ==========================================================================
+   wrong.css —— 错题本（M4）+ 设置页（M5）
+   色值**只引用 app.css 的变量**，本文件不定义任何新色值；
+   间距只用 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64；字号最小 13px；零阴影、零渐变。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   错题本：三栏钉视口，main 自己滚
+   -------------------------------------------------------------------------- */
+
+body.wrong-mode .deck {
+  height: calc(100vh - 84px);
+}
+
+@supports (height: 100dvh) {
+  body.wrong-mode .deck {
+    height: calc(100dvh - 84px);
+  }
+}
+
+body.wrong-mode .main {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 外壳那几块（答题卡 / 计时 / 交卷 / 最近一次）让位，sheet 只留重练面板 */
+body.wrong-mode .sheet > :not(.wrong-sheet) {
+  display: none;
+}
+
+.wrong-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   左栏：知识点聚合（一行一个 tag：名字 + 错 N 题 / 累计 M 次）
+   -------------------------------------------------------------------------- */
+
+.wrong-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  height: 56px;
+  padding: 0 12px;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.wrong-tag:hover {
+  background: var(--surface);
+}
+
+.wrong-tag.is-current {
+  background: var(--warm);
+  border-left-color: var(--accent);
+}
+
+.wrong-tag-name {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wrong-tag.is-current .wrong-tag-name {
+  font-weight: 500;
+}
+
+.wrong-tag-meta {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wrong-tag.is-current .wrong-tag-meta {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   主区：筛选行 + 错题卡
+   -------------------------------------------------------------------------- */
+
+.wrong-filter {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.wrong-filter-text {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.wrong-filter-clear {
+  font-size: 13px;
+}
+
+.wrong-slot {
+  min-width: 0;
+}
+
+.wrong-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wrong-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+/* 第一行：题号（原卷题号）+ 来源卷名 + 错 N 次 */
+.wrong-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wrong-no {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
+.wrong-source {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wrong-times {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--alert);
+  white-space: nowrap;
+}
+
+/* 题干：16px / 1.8，最多 3 行；点一下展开全文（按钮，样式去壳） */
+.wrong-stem {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.8;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.wrong-stem.is-open {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+/* 你的答案（--alert）/ 正确答案（--accent）：一行一个，超长省略 */
+.wrong-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0 0;
+}
+
+.wrong-answer-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+}
+
+.wrong-answer-label {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.wrong-answer-value {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wrong-answer-value.is-given {
+  color: var(--alert);
+}
+
+.wrong-answer-value.is-expected {
+  color: var(--accent);
+}
+
+.wrong-explain-toggle {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.wrong-explain {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* 右下角两个文字链；删除时换成内联确认条 */
+.wrong-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.wrong-foot .link,
+.wrong-foot .wrong-confirm {
+  font-size: 13px;
+}
+
+.wrong-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+.wrong-confirm-text {
+  margin: 0 auto 0 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* 加载更多 / 空态 */
+.wrong-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.wrong-empty {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+/* --------------------------------------------------------------------------
+   右栏：重练面板
+   -------------------------------------------------------------------------- */
+
+.wrong-scope-text {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.wrong-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.wrong-manage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wrong-manage .link {
+  font-size: 13px;
+  text-align: left;
+}
+
+.wrong-sheet-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* 设置页只用中栏：rail 与 sheet 都收掉，状态栏抽屉按钮也不留 */
+body.settings-mode .rail,
+body.settings-mode .sheet {
+  display: none;
+}
+
+body.settings-mode .statusbar-drawer {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   设置（M5 最小版）：两张卡
+   -------------------------------------------------------------------------- */
+
+.settings-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-card {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.settings-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.settings-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.settings-text.is-weak {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.settings-action {
+  margin-top: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   手机：单栏、整页滚，重练面板落到 main 下面
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 899px) {
+  body.wrong-mode .deck {
+    height: auto;
+  }
+
+  body.wrong-mode .main {
+    overflow: visible;
+  }
+
+  body.wrong-mode .sheet {
+    position: static;
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+    transform: none;
+    visibility: visible;
+    padding: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  body.wrong-mode .statusbar-drawer {
+    display: none;
+  }
+
+  /* 左栏变横向滑轨：一行一个知识点，宽 192 */
+  .wrong-tag {
+    flex: 0 0 auto;
+    width: 192px;
+    height: 56px;
+  }
+
+  .wrong-answer-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .settings-card {
+    padding: 16px;
+  }
+}

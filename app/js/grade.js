@@ -10,7 +10,7 @@
 //   questionMax(question, type)
 //   gradeObjective(question, type, answer) → { earned, max, detail }
 //   gradeAttempt(cart, attempt) → 整卷聚合（M3）
-//   weakestTags(byTag, limit=3) → 得分率最低的知识点（M3）
+//   weakestTags(byTag) → 全部得分率低于 60% 的知识点（M4 起不再只取前 3 个）
 //
 // detail 的形状（M3 会按它归堆错题）：
 //   { correct: boolean, parts: [{ key, ok, earned, max, given, expected }] }
@@ -197,6 +197,10 @@ export function gradeObjective(question, type, answer) {
 
 const SUBJECTIVE_TYPES = new Set(['short', 'codewrite']);
 
+/** 薄弱线：得分率低于 60% 才算薄弱（60% 整不算） */
+const WEAK_RATE = 0.6;
+const EPS = 1e-9;
+
 /** 保留两位小数（2.5 分那种）；不用 toFixed，避免字符串化 */
 function round2(value) {
   const num = Number(value);
@@ -348,12 +352,13 @@ export function gradeAttempt(cart, attempt) {
 }
 
 /**
- * 最弱的知识点：按得分率升序，只取 max > 0 的。
+ * 薄弱的知识点：得分率 < 60% 的全部返回，按得分率升序。
+ * M4 修口径：原来的「只取前 3 个」会让 0/4 的知识点落在第 4 位时漏标；
+ * 现在不再截断，阈值就是唯一标准（60% 整不算薄弱）。
  * @param {Record<string,{earned:number,max:number,count:number,wrong:number}>} byTag
- * @param {number} [limit=3]
  * @returns {Array<{tag:string, earned:number, max:number, count:number, wrong:number, rate:number}>}
  */
-export function weakestTags(byTag, limit = 3) {
+export function weakestTags(byTag) {
   const source = byTag && typeof byTag === 'object' ? byTag : {};
   const rows = [];
 
@@ -379,9 +384,7 @@ export function weakestTags(byTag, limit = 3) {
     || b.count - a.count
     || a.tag.localeCompare(b.tag, 'zh-Hans-CN'));
 
-  const take = Number(limit);
-  const size = Number.isFinite(take) && take > 0 ? Math.floor(take) : 0;
-  return size > 0 ? rows.slice(0, size) : [];
+  return rows.filter((row) => row.rate < WEAK_RATE - EPS);
 }
 
 export default { normalizeAnswer, questionMax, gradeObjective, gradeAttempt, weakestTags };

@@ -789,7 +789,9 @@ export function shelfView(el) {
     ]);
     if (!alive) return;
 
-    state.list = Array.isArray(list) ? list : [];
+    state.list = (Array.isArray(list) ? list : [])
+      // 重练用的临时卡带（id 以 drill- 开头）只活在答题页，不占卡槽
+      .filter((record) => record && !String(record.id || '').startsWith('drill-'));
     state.wrong = Array.isArray(wrongList) ? wrongList : [];
     state.attempts = Array.isArray(attemptList) ? attemptList : [];
 

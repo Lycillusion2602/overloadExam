@@ -1011,6 +1011,18 @@ body.result-mode .sheet > :not(.result-sheet) {
   text-align: right;
 }
 
+/* 这一大题里有没自评的主观题：多一列「待自评 N 分」，分母只算已评部分 */
+.res-bar.has-pending {
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto auto;
+}
+
+.res-bar-pending {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
 /* ---- 知识点表：得分率升序，前 3 个「薄弱」 ---- */
 
 .res-tags {
@@ -1349,6 +1361,11 @@ body.result-mode .sheet > :not(.result-sheet) {
   .res-bar {
     grid-template-columns: minmax(0, 96px) minmax(0, 1fr) auto;
     gap: 12px;
+  }
+
+  .res-bar.has-pending {
+    grid-template-columns: minmax(0, 72px) minmax(0, 1fr) auto auto;
+    gap: 8px;
   }
 
   .res-card {

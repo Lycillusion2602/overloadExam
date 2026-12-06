@@ -8,6 +8,8 @@ import { db } from './db.js';
 import { shelfView } from './views/shelf.js';
 import { examView } from './views/exam.js';
 import { resultView } from './views/result.js';
+import { wrongView } from './views/wrong.js';
+import { settingsView } from './views/settings.js';
 
 const VERSION = '0.1.0-M0';
 const DEFAULT_ROUTE = '/shelf';
@@ -19,7 +21,7 @@ function node(tag, className, text) {
   return element;
 }
 
-/** 未接通的模块：渲染占位块，不弹窗、不留白 */
+/** 未接通的模块：渲染占位块，不弹窗、不留白（M4 起五个路由全部接通，保留给后续模块） */
 function pendingView(label) {
   return function view(el) {
     const head = node('header', 'page-head');
@@ -37,8 +39,8 @@ const VIEWS = {
   '/shelf': shelfView,
   '/exam': examView,
   '/result': resultView,
-  '/wrong': pendingView('错题本'),
-  '/settings': pendingView('设置'),
+  '/wrong': wrongView,
+  '/settings': settingsView,
 };
 
 /** 路由名 → 该段参数名 */

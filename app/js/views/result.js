@@ -300,6 +300,8 @@ export function resultView(el, params) {
   function syncWrong() {
     state.syncing = state.syncing.then(async () => {
       if (!state.alive || !state.attempt || !state.grade) return;
+      // 重练（drill-live）只用来练手：不写 wrong、不写任何统计
+      if (state.attempt.isDrill || String(state.attempt.cartId || '').startsWith('drill-')) return;
       const attempt = state.attempt;
       const markerKey = `${SYNC_PREFIX}${attempt.id}`;
       let marker = null;
@@ -393,24 +395,44 @@ export function resultView(el, params) {
     return `得分率 ${rate}% · 错 ${grade.wrong.length} 题`;
   }
 
+  /** 一个大题里还没自评的分值 */
+  function pendingOf(section) {
+    let total = 0;
+    for (const item of section.items) {
+      if (item.state === 'pending') total += item.max;
+    }
+    return total;
+  }
+
   function paintSections(slot) {
     const block = node('section', 'res-block');
     block.append(node('h2', 'res-block-title', '分大题'));
 
     const list = node('ul', 'res-bars');
     for (const section of state.grade.sections) {
-      const row = node('li', 'res-bar');
+      // 未自评的主观题不按 0 分算：分母只取已评部分，另起一行「待自评 N 分」
+      const pendingMax = pendingOf(section);
+      const gradedMax = Math.max(0, section.max - pendingMax);
+
+      const row = node('li', pendingMax > 0 ? 'res-bar has-pending' : 'res-bar');
       row.append(node('span', 'res-bar-name', section.title));
 
       const track = node('span', 'res-bar-track');
-      const rate = section.max > 0 ? Math.max(0, Math.min(1, section.earned / section.max)) : 0;
+      const rate = gradedMax > 0 ? Math.max(0, Math.min(1, section.earned / gradedMax)) : 0;
       const fill = node('span', 'res-bar-fill');
       fill.style.width = `${Math.round(rate * 1000) / 10}%`;
       track.append(fill);
       row.append(track);
 
-      row.append(node('span', 'res-bar-score',
-        `${formatPoints(section.earned)} / ${formatPoints(section.max)}`));
+      if (pendingMax > 0) {
+        // 先给分数位（可能是「—」），再缀「待自评 N 分」，读起来是「已评多少 · 还差多少」
+        row.append(node('span', 'res-bar-score',
+          gradedMax > 0 ? `${formatPoints(section.earned)} / ${formatPoints(gradedMax)}` : '—'));
+        row.append(node('span', 'res-bar-pending', `待自评 ${formatPoints(pendingMax)} 分`));
+      } else {
+        row.append(node('span', 'res-bar-score',
+          `${formatPoints(section.earned)} / ${formatPoints(section.max)}`));
+      }
       list.append(row);
     }
 
@@ -418,24 +440,46 @@ export function resultView(el, params) {
     slot.replaceChildren(block);
   }
 
+  /** 知识点表要全部 tag（含满分），weakestTags 现在只返回薄弱项，所以排序自己来 */
+  function tagRows(byTag) {
+    const rows = [];
+
+    for (const tag of Object.keys(byTag || {})) {
+      const cell = byTag[tag];
+      if (!cell || typeof cell !== 'object') continue;
+      const max = Number(cell.max);
+      if (!Number.isFinite(max) || max <= 0) continue;
+      const earnedRaw = Number(cell.earned);
+      const earned = Number.isFinite(earnedRaw) ? earnedRaw : 0;
+      rows.push({
+        tag,
+        earned,
+        max,
+        count: Number(cell.count) || 0,
+        rate: earned / max,
+      });
+    }
+
+    rows.sort((a, b) => a.rate - b.rate
+      || b.count - a.count
+      || a.tag.localeCompare(b.tag, 'zh-Hans-CN'));
+
+    return rows;
+  }
+
   function paintTags(slot) {
     const block = node('section', 'res-block');
     block.append(node('h2', 'res-block-title', '知识点'));
 
-    const rows = weakestTags(state.grade.byTag, Object.keys(state.grade.byTag).length || 1);
+    const rows = tagRows(state.grade.byTag);
     if (rows.length === 0) {
       block.append(node('p', 'res-note', '卡带没有知识点标签。'));
       slot.replaceChildren(block);
       return;
     }
 
-    // 「薄弱」= 得分率升序前 3 且确实低于 60%：满分不算薄弱，否则 100% 的卷子
-    // 也会被标三个「薄弱」，读起来是错的
-    const weak = new Set(
-      weakestTags(state.grade.byTag, 3)
-        .filter((row) => row.rate < LOW_RATE - EPS)
-        .map((row) => row.tag),
-    );
+    // 「薄弱」= 得分率 < 60% 的全部（M4 修：不再只标前 3 个，也不给满分卷乱标）
+    const weak = new Set(weakestTags(state.grade.byTag).map((row) => row.tag));
     const list = node('ul', 'res-tags');
 
     for (const row of rows) {
@@ -657,11 +701,14 @@ export function resultView(el, params) {
     if (shell.railHead) shell.railHead.textContent = `大题 · ${state.sections.length}`;
 
     const rows = state.grade.sections.map((section) => {
+      const pendingMax = pendingOf(section);
+      const gradedMax = Math.max(0, section.max - pendingMax);
       const row = node('div', 'res-sec');
       row.append(node('span', 'res-sec-name', section.title));
       const score = node('span', 'res-sec-score',
-        `${formatPoints(section.earned)} / ${formatPoints(section.max)}`);
-      if (section.max > 0 && section.earned / section.max < LOW_RATE - EPS) score.classList.add('is-low');
+        gradedMax > 0 ? `${formatPoints(section.earned)} / ${formatPoints(gradedMax)}` : '—');
+      if (gradedMax > 0 && section.earned / gradedMax < LOW_RATE - EPS) score.classList.add('is-low');
+      if (pendingMax > 0) row.title = `待自评 ${formatPoints(pendingMax)} 分`;
       row.append(score);
       return row;
     });
