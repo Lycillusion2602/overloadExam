@@ -105,7 +105,9 @@ export async function loadBuiltin() {
       console.warn('[cart] 读卡槽失败，跳过内置卡带', entry.id, err);
       continue;
     }
-    if (existing) continue; // 装过的内置卡带不覆盖用户版本
+    // 用户自己插进来的卡（source = 'file'）不动，避免覆盖掉他改过的版本；
+    // 内置卡带每次跟随应用包更新，否则打包换了卡带也永远读不到新的。
+    if (existing && !String(existing.source || '').startsWith('builtin:')) continue;
 
     try {
       const response = await fetch(new URL(entry.file, CART_DIR_URL), { cache: 'no-store' });

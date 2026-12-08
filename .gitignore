@@ -7,3 +7,9 @@ docs/journal/shots/_profile/
 *_profile/
 SingletonCookie
 .env
+
+# 打包产物（M7：npm --prefix electron run pack 生成）
+dist/
+
+# exe 壳的依赖：electron 只装在子目录，node_modules 不进仓库
+electron/node_modules/
