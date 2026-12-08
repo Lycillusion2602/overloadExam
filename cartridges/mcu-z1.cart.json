@@ -1,0 +1,108 @@
+{
+  "format": "overload-cartridge/1",
+  "id": "mcu-z1",
+  "title": "综合题 · 五道范例",
+  "subject": "单片机原理及接口技术",
+  "duration": 60,
+  "totalScore": 100,
+  "date": "2026-12-08",
+  "note": "覆盖老师五选三的全部例题：流水灯、例5-5、例6-1、例7-1、例7-2，每题 20 分",
+  "tags": ["综合题"],
+  "sections": [
+    {
+      "id": "z1-1",
+      "type": "codefill",
+      "title": "一、程序填空（4 题）",
+      "desc": "每题 20 分，共 80 分",
+      "questions": [
+        {
+          "id": "z1-1-1",
+          "stem": "下面的程序使 P1 口控制的 8 只 LED 从 P1.0 到 P1.7 依次点亮，循环不止。请在 ①~⑤ 处填入正确内容。",
+          "givenTitle": "流水灯程序",
+          "code": "#include <reg51.h>\n\nunsigned char code tab[] = {0xFE,0xFD,0xFB,0xF7,0xEF,0xDF,0xBF,0x7F};\n\nvoid delay(unsigned int t)\n{\n    unsigned int i, j;\n    for(i = 0; i < t; i++)\n        for(j = 0; j < 120; j++);\n}\n\nvoid main(void)\n{\n    ① i;\n\n    while(1)\n    {\n        for(i = ② ; ③ ; ④ )\n        {\n            P1 = ⑤ ;\n            delay(500);\n        }\n    }\n}",
+          "points": 20,
+          "tags": ["程序分析"],
+          "slots": [
+            { "mark": "①", "accept": ["unsigned char", "uchar", "unsigned char i"], "points": 4, "explain": "循环变量 i 取值 0~7，用无符号字符型即可" },
+            { "mark": "②", "accept": ["0"], "points": 4, "explain": "数组下标从 0 开始，第一个元素 tab[0]=0xFE 点亮 P1.0" },
+            { "mark": "③", "accept": ["i<8", "i < 8", "i<=7", "i <= 7"], "points": 5, "explain": "数组共 8 个元素，下标 0~7，所以循环条件写 i<8" },
+            { "mark": "④", "accept": ["i++", "++i", "i=i+1", "i+=1", "i = i + 1"], "points": 3, "explain": "每点亮一个灯下标递增" },
+            { "mark": "⑤", "accept": ["tab[i]"], "points": 4, "explain": "查表取第 i 个码值送 P1；码值里 0 的那一位对应灯亮" }
+          ]
+        },
+        {
+          "id": "z1-1-2",
+          "stem": "下面的程序用共阳极数码管从 0 到 9 循环显示单个数字。请在 ①~④ 处填入正确内容。",
+          "givenTitle": "单个数码管循环显示 0~9",
+          "code": "#include <reg51.h>\n\nunsigned char code seg[] = {0xC0,0xF9,0xA4,0xB0,0x99,0x92,0x82,0xF8,0x80,0x90};\n\nvoid delay(unsigned int t)\n{\n    unsigned int i, j;\n    for(i = 0; i < t; i++)\n        for(j = 0; j < 120; j++);\n}\n\nvoid main(void)\n{\n    unsigned char i;\n\n    i = ① ;\n\n    while(1)\n    {\n        P0 = ② ;\n        delay(500);\n        ③ ;\n\n        if(i > 9)\n        {\n            ④ ;\n        }\n    }\n}",
+          "points": 20,
+          "tags": ["数码管"],
+          "slots": [
+            { "mark": "①", "accept": ["0"], "points": 5, "explain": "从数字 0 开始显示，下标初值为 0" },
+            { "mark": "②", "accept": ["seg[i]"], "points": 5, "explain": "查段码表，把对应数字的段码送 P0 口" },
+            { "mark": "③", "accept": ["i++", "++i", "i=i+1", "i+=1", "i = i + 1"], "points": 5, "explain": "每显示完一个数字，下标递增到下一个数字" },
+            { "mark": "④", "accept": ["i=0", "i = 0", "i=0x00"], "points": 5, "explain": "显示到 9 之后回到 0，重新循环" }
+          ]
+        },
+        {
+          "id": "z1-1-3",
+          "stem": "下面的程序用定时器 T0 方式 1 定时中断，使 P1 口的 8 只 LED 每约 0.5 s 闪亮一次。请在 ①~⑤ 处填入正确内容。",
+          "givenTitle": "定时中断控制 LED 闪烁（例7-1）",
+          "code": "#include <reg51.h>\n\nunsigned char i = 100;\n\nvoid main(void)\n{\n    TMOD = ① ;\n    TH0  = ② ;\n    TL0  = ③ ;\n    ET0  = 1;\n    EA   = 1;\n    TR0  = 1;\n    while(1);\n}\n\nvoid t0_isr(void) interrupt ④\n{\n    TH0 = 0xEE;\n    TL0 = 0x00;\n    i--;\n\n    if(i <= 0)\n    {\n        ⑤ ;\n        i = 100;\n    }\n}",
+          "points": 20,
+          "tags": ["定时器方式"],
+          "slots": [
+            { "mark": "①", "accept": ["0x01", "01H", "1"], "points": 5, "explain": "T0 方式 1 定时：M1M0=01、C/T=0、GATE=0，低 4 位为 0001" },
+            { "mark": "②", "accept": ["0xEE", "EEH", "0xee"], "points": 4, "explain": "0xEE00 对应约 4.6 ms，配合 i=100 累加接近 0.5 s" },
+            { "mark": "③", "accept": ["0x00", "00H", "0"], "points": 4, "explain": "初值低 8 位为 0" },
+            { "mark": "④", "accept": ["1"], "points": 3, "explain": "中断号 1 对应定时器 T0" },
+            { "mark": "⑤", "accept": ["P1=~P1", "P1 = ~P1", "P1=!P1", "P1 = ~ P1"], "points": 4, "explain": "把 P1 按位取反，灯的状态整体翻转，实现亮灭交替" }
+          ]
+        },
+        {
+          "id": "z1-1-4",
+          "stem": "下面的程序用定时器 T1 的计数模式（方式 1）对 P3.5 引脚上的按键脉冲计数，按 4 次后产生中断。请在 ①~④ 处填入正确内容。",
+          "givenTitle": "计数器应用（例7-2）",
+          "code": "#include <reg51.h>\n\nvoid main(void)\n{\n    TMOD = ① ;\n    TH1  = ② ;\n    TL1  = ③ ;\n    EA   = 1;\n    ET1  = 1;\n    TR1  = 1;\n    while(1);\n}\n\nvoid t1_isr(void) interrupt ④\n{\n    for(;;)\n    {\n        P1 = 0x00;\n        P1 = 0xFF;\n    }\n}",
+          "points": 20,
+          "tags": ["定时器方式"],
+          "slots": [
+            { "mark": "①", "accept": ["0x50", "50H"], "points": 5, "explain": "高 4 位管 T1：0101 即 C/T=1 计数、M1M0=01 方式1；低 4 位 T0 不用，全 0" },
+            { "mark": "②", "accept": ["0xFF", "FFH", "0xff"], "points": 5, "explain": "65536-4 = 65532 = 0xFFFC，高字节为 0xFF" },
+            { "mark": "③", "accept": ["0xFC", "FCH", "0xfc"], "points": 5, "explain": "初值低字节为 0xFC" },
+            { "mark": "④", "accept": ["3"], "points": 5, "explain": "中断号 3 对应定时器 T1" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z1-2",
+      "type": "codewrite",
+      "title": "二、程序改写（1 题）",
+      "desc": "共 20 分",
+      "questions": [
+        {
+          "id": "z1-2-1",
+          "stem": "下面是一段已经调试通过的程序：每按一次 K1，P1 口的 8 只 LED 在\"全灭\"和\"全亮\"之间切换。请参照它的写法，改写为三种显示模式循环切换。",
+          "givenTitle": "已调试通过的程序（两模式切换）",
+          "given": "#include <reg51.h>\n\nsbit KEY = P3^2;\n\nbit flag = 0;\n\nvoid delay_ms(unsigned int ms)\n{\n    unsigned int i;\n    unsigned char j;\n    for(i = 0; i < ms; i++)\n        for(j = 0; j < 220; j++);\n}\n\nvoid main(void)\n{\n    P1 = 0xFF;\n    IT0 = 1;\n    EX0 = 1;\n    EA  = 1;\n\n    while(1)\n    {\n        if(flag == 0)\n            P1 = 0xFF;\n        else\n            P1 = 0x00;\n    }\n}\n\nvoid ext0_isr(void) interrupt 0\n{\n    delay_ms(20);\n    if(KEY == 1)\n        return;\n\n    flag = ~flag;\n}",
+          "req": [
+            "模式 0：8 只 LED 全灭；模式 1：8 只 LED 全亮；模式 2：高 4 位与低 4 位交替点亮（0xAA 与 0x55 交替）",
+            "每按一次 K1 切换一个模式，模式 2 之后回到模式 0",
+            "保留按键消抖与下降沿触发设置",
+            "程序完整，能独立编译运行"
+          ],
+          "answer": "## 参考解答\n\n```c\n#include <reg51.h>\n\nsbit KEY = P3^2;\n\nunsigned char mode = 0;          /* 0=全灭 1=全亮 2=交替 */\n\nvoid delay_ms(unsigned int ms)\n{\n    unsigned int i;\n    unsigned char j;\n    for(i = 0; i < ms; i++)\n        for(j = 0; j < 220; j++);\n}\n\nvoid main(void)\n{\n    P1 = 0xFF;\n    IT0 = 1;\n    EX0 = 1;\n    EA  = 1;\n\n    while(1)\n    {\n        if(mode == 0)\n        {\n            P1 = 0xFF;           /* 全灭 */\n        }\n        else if(mode == 1)\n        {\n            P1 = 0x00;           /* 全亮 */\n        }\n        else\n        {\n            P1 = 0xAA;           /* 高低 4 位交替 */\n            delay_ms(300);\n            P1 = 0x55;\n            delay_ms(300);\n        }\n    }\n}\n\nvoid ext0_isr(void) interrupt 0\n{\n    delay_ms(20);\n    if(KEY == 1)\n        return;\n\n    mode++;\n    if(mode > 2)\n        mode = 0;\n}\n```\n\n## 改动要点\n\n| 原程序 | 改后 |\n| --- | --- |\n| `bit flag`（只有两态） | `unsigned char mode`（需要 3 态，bit 不够用） |\n| `if / else` 两分支 | `if / else if / else` 三分支 |\n| ISR 里 `flag = ~flag` | ISR 里 `mode++` 再判上限回绕 |\n| 主循环只送两个值 | 模式 2 要循环送 0xAA、0x55 并加延时 |\n\n> 关键：**bit 只能表示两个状态**，模式从 2 种变成 3 种，变量类型必须换成 unsigned char。这是本题最容易漏的地方。",
+          "rubric": [
+            { "text": "保留原有框架（头文件、sbit、delay_ms、IT0/EX0/EA 配置）", "points": 4 },
+            { "text": "把 bit flag 换成能表示 3 个状态的变量（unsigned char mode）", "points": 4 },
+            { "text": "主循环三分支，模式 2 有 0xAA/0x55 交替且带延时", "points": 8 },
+            { "text": "中断服务函数里模式递增并正确回绕到 0", "points": 4 }
+          ],
+          "points": 20,
+          "tags": ["程序分析"]
+        }
+      ]
+    }
+  ]
+}

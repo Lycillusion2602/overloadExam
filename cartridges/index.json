@@ -14,5 +14,53 @@
     "file": "demo-a.cart.json",
     "questions": 5,
     "totalScore": 15
+  },
+  {
+    "id": "mcu-j1",
+    "title": "判断题 · 30 题",
+    "subject": "单片机原理及接口技术",
+    "file": "mcu-j1.cart.json",
+    "questions": 30,
+    "totalScore": 30
+  },
+  {
+    "id": "mcu-f1",
+    "title": "填空题 · 24 空",
+    "subject": "单片机原理及接口技术",
+    "file": "mcu-f1.cart.json",
+    "questions": 18,
+    "totalScore": 24
+  },
+  {
+    "id": "mcu-s2",
+    "title": "选择题 · 第二套 30 题（补强）",
+    "subject": "单片机原理及接口技术",
+    "file": "mcu-s2.cart.json",
+    "questions": 30,
+    "totalScore": 60
+  },
+  {
+    "id": "mcu-s3",
+    "title": "选择题 · 第三套 30 题",
+    "subject": "单片机原理及接口技术",
+    "file": "mcu-s3.cart.json",
+    "questions": 30,
+    "totalScore": 60
+  },
+  {
+    "id": "mcu-s1",
+    "title": "选择题 · 第一套 90 题",
+    "subject": "单片机原理及接口技术",
+    "file": "mcu-s1.cart.json",
+    "questions": 90,
+    "totalScore": 90
+  },
+  {
+    "id": "mcu-z1",
+    "title": "综合题 · 五道范例",
+    "subject": "单片机原理及接口技术",
+    "file": "mcu-z1.cart.json",
+    "questions": 5,
+    "totalScore": 100
   }
 ]
