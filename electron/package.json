@@ -1,0 +1,66 @@
+{
+  "name": "overload-exam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "过载 OVERLOAD —— 卡带式答题机的桌面壳（只起窗口 + 本机静态服务，业务全在 ../app）",
+  "author": "渊婵",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "node ../tools/pack.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "cn.overload.exam",
+    "productName": "过载 OVERLOAD",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "../dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      {
+        "from": "../app",
+        "to": "app"
+      },
+      {
+        "from": "../tools/lib",
+        "to": "tools/lib",
+        "filter": [
+          "serve-core.mjs"
+        ]
+      },
+      {
+        "from": "../cartridges",
+        "to": "cartridges",
+        "filter": [
+          "index.json",
+          "*.cart.json"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../app/assets/icon-512.png",
+      "artifactName": "OVERLOAD.exe"
+    },
+    "portable": {
+      "artifactName": "OVERLOAD.exe",
+      "requestExecutionLevel": "user"
+    }
+  }
+}
