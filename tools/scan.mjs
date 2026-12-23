@@ -13,6 +13,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { checkCart, compareByTitle, countQuestions, sumPoints } from '../app/js/cart-rules.mjs';
 
@@ -66,6 +67,7 @@ async function main() {
       title: cart.title,
       subject: cart.subject,
       file,
+      revision: createHash('sha256').update(text).digest('hex'),
       questions: countQuestions(cart),
       totalScore: sumPoints(cart),
     });

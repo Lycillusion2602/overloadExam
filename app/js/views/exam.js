@@ -16,15 +16,18 @@
 // ============================================================================
 
 import { db } from '../db.js';
+import { confirmAction } from '../dialog.js';
+import { openAttempt, writeAttempt } from '../attempt-store.js';
 import { questionPoints } from '../cart-rules.mjs';
 import { gradeObjective } from '../grade.js';
 import { renderMarkdown } from '../md.js';
+import { buildExamHint, getShortcuts, matchAction } from '../shortcuts.js';
+import { isShuffleOptionsEnabled, shuffleCartOptions } from '../shuffle.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const OBJECTIVE = new Set(['single', 'multi', 'judge', 'fill', 'codefill']);
-const SAVE_DEBOUNCE = 400;
 const ALERT_MS = 5 * 60 * 1000;
-const HINT = '1-4 选项 · ↑↓ 上下题 · F 标记 · Enter 下一题 · Ctrl+Enter 交卷';
+const HINT = '1-6 选项 · ↑↓ 上下题 · F 标记 · Enter 下一题 · Ctrl+Enter 交卷';
 const JUMP_KEY = 'overload.jumpTo';
 
 /** 造元素：文本一律 textContent */
@@ -114,15 +117,25 @@ export function examView(el, params) {
     verdicts: {},
     refOpen: {},
     refConfirm: null,
+    sheetFilter: 'all',
+    leavePrompt: false,
     confirmOpen: false,
     confirmEl: null,
     ticker: 0,
     saveTimer: 0,
     lastSavedAt: 0,
+    persistedLocal: null,
+    saveError: '',
+    saveConflict: false,
+    autoFailed: false,
     chain: Promise.resolve(),
     alive: true,
     finished: false,
   };
+  let pauseButton = null;
+  let redoButton = null;
+  let sheetFilters = null;
+  let leaveController = null;
 
   /* ---- 提示条 ---- */
 
@@ -198,6 +211,8 @@ export function examView(el, params) {
       answers: {},
       flags: [],
       self: {},
+      // 每次新开考试/练习按偏好随机打乱选择题选项顺序，保存在快照里以便暂停恢复与结果复盘一致
+      ...(isShuffleOptionsEnabled() ? { cartSnapshot: shuffleCartOptions(state.cart) } : {}),
       // 重练卡带（drill- 前缀）标一下：结果页据此跳过错题入库与统计
       ...(String(state.cartId).startsWith('drill-') ? { isDrill: true } : {}),
     };
@@ -246,19 +261,7 @@ export function examView(el, params) {
     };
   }
 
-  async function findActive() {
-    const all = await db.all('attempts');
-    const mine = (Array.isArray(all) ? all : []).filter((record) => record
-      && record.cartId === state.cartId
-      && record.mode === state.mode
-      && record.status === 'active');
-
-    if (mine.length === 0) return null;
-    mine.sort((a, b) => Number(b.startedAt || 0) - Number(a.startedAt || 0));
-    return mine[0];
-  }
-
-  /* ---- 保存：debounce 400ms / visibilitychange 立即 / 交卷前强制 ---- */
+  /* ---- 保存：按题合并，写入完成后才显示已保存 ---- */
 
   function snapshot() {
     try {
@@ -268,18 +271,27 @@ export function examView(el, params) {
     }
   }
 
-  function save() {
+  function save(transition = null) {
     if (!state.attempt || state.attempt.status !== 'active') return state.chain;
 
     const copy = snapshot();
     state.chain = state.chain
-      .then(() => db.put('attempts', copy))
-      .then(() => {
+      .then(() => writeAttempt(copy, state.persistedLocal, transition))
+      .then((record) => {
+        state.persistedLocal = copy;
         state.lastSavedAt = Date.now();
+        state.saveError = '';
+        state.saveConflict = false;
+        if (transition) state.attempt = record;
+        return true;
       })
       .catch((err) => {
         console.warn('[exam] 自动保存失败', err);
-        toast('保存失败，检查本机存储');
+        state.saveError = err.code === 'ATTEMPT_CHANGED' ? err.message : '保存失败，请检查本机存储';
+        state.saveConflict = err.code === 'ATTEMPT_CHANGED';
+        updateStatus();
+        toast(state.saveError);
+        return false;
       });
 
     return state.chain;
@@ -287,11 +299,7 @@ export function examView(el, params) {
 
   function markDirty() {
     if (!state.attempt || state.attempt.status !== 'active') return;
-    window.clearTimeout(state.saveTimer);
-    state.saveTimer = window.setTimeout(() => {
-      state.saveTimer = 0;
-      save();
-    }, SAVE_DEBOUNCE);
+    save();
   }
 
   function flushSave() {
@@ -447,12 +455,12 @@ export function examView(el, params) {
       current.sort();
       state.attempt.answers[entry.qid] = current;
       delete state.verdicts[entry.qid]; // 还在改，先撤掉旧判定
-      markDirty();
+      save(); // 选择题不吃 debounce：pagehide 的 flush 在卸载时提交不了，见 QA 2026-12-08 D1
       syncOptions(entry);
       refreshTail(entry, { skipVerdict: true });
     } else {
       state.attempt.answers[entry.qid] = letter;
-      markDirty();
+      save(); // 同上：一次点击几十字节，逐次落盘换掉 400ms 窗口
       syncOptions(entry);
       refreshTail(entry);
     }
@@ -464,7 +472,7 @@ export function examView(el, params) {
   function pickJudge(entry, value) {
     if (!state.attempt || state.attempt.status !== 'active') return;
     state.attempt.answers[entry.qid] = value;
-    markDirty();
+    save(); // 同 pickOption：判断题也要立刻落盘
     syncJudge(entry);
     refreshTail(entry);
     paintSheet();
@@ -477,7 +485,7 @@ export function examView(el, params) {
     const at = flags.indexOf(qid);
     if (at >= 0) flags.splice(at, 1);
     else flags.push(qid);
-    markDirty();
+    save(); // 标记同样立刻落盘
 
     const head = el.querySelector('.q-head');
     if (head) {
@@ -486,13 +494,14 @@ export function examView(el, params) {
       if (button) {
         button.classList.toggle('is-on', on);
         button.setAttribute('aria-pressed', String(on));
+        button.textContent = on ? '已标记' : '标记本题';
       }
     }
     paintSheet();
   }
 
   /** 填空：把所有输入框收成一个 { b0, b1 } */
-  function commitFill(entry) {
+  function commitFill(entry, check = false) {
     const box = el.querySelector('.q-stem');
     if (!box) return;
     const value = {};
@@ -501,13 +510,16 @@ export function examView(el, params) {
     }
     state.attempt.answers[entry.qid] = value;
     markDirty();
-    if (state.mode === 'practice') refreshTail(entry);
+    if (state.mode === 'practice') {
+      if (check) refreshTail(entry, { check: true });
+      else refreshTail(entry, { skipVerdict: !state.verdicts[entry.qid] });
+    }
     paintSheet();
     paintRail();
   }
 
   /** 程序填空：{ '①': '…' } */
-  function commitSlots(entry) {
+  function commitSlots(entry, check = false) {
     const box = el.querySelector('.q-codefill');
     if (!box) return;
     const value = {};
@@ -516,7 +528,10 @@ export function examView(el, params) {
     }
     state.attempt.answers[entry.qid] = value;
     markDirty();
-    if (state.mode === 'practice') refreshTail(entry);
+    if (state.mode === 'practice') {
+      if (check) refreshTail(entry, { check: true });
+      else refreshTail(entry, { skipVerdict: !state.verdicts[entry.qid] });
+    }
     paintSheet();
     paintRail();
   }
@@ -536,13 +551,18 @@ export function examView(el, params) {
     const box = el.querySelector('.q-stem');
     if (!box) return;
     const before = isAnswered(entry);
+    const hadVerdict = Boolean(state.verdicts[entry.qid]);
     const value = {};
     for (const input of box.querySelectorAll('.blank-input')) {
       value[`b${input.dataset.index}`] = input.value;
     }
     state.attempt.answers[entry.qid] = value;
+    if (hadVerdict) delete state.verdicts[entry.qid];
     save();
-    if (isAnswered(entry) !== before) {
+    if (state.mode === 'practice' && (isAnswered(entry) !== before || hadVerdict)) {
+      refreshTail(entry, { skipVerdict: true });
+    }
+    if (isAnswered(entry) !== before || hadVerdict) {
       paintSheet();
       paintRail();
     }
@@ -553,13 +573,18 @@ export function examView(el, params) {
     const box = el.querySelector('.q-codefill');
     if (!box) return;
     const before = isAnswered(entry);
+    const hadVerdict = Boolean(state.verdicts[entry.qid]);
     const value = {};
     for (const input of box.querySelectorAll('.slot-input')) {
       value[input.dataset.mark] = input.value;
     }
     state.attempt.answers[entry.qid] = value;
+    if (hadVerdict) delete state.verdicts[entry.qid];
     save();
-    if (isAnswered(entry) !== before) {
+    if (state.mode === 'practice' && (isAnswered(entry) !== before || hadVerdict)) {
+      refreshTail(entry, { skipVerdict: true });
+    }
+    if (isAnswered(entry) !== before || hadVerdict) {
       paintSheet();
       paintRail();
     }
@@ -581,20 +606,25 @@ export function examView(el, params) {
     const saved = answers && typeof answers[`b${index}`] === 'string' ? answers[`b${index}`] : '';
     input.value = saved;
 
-    const commit = () => commitFill(entry);
     input.addEventListener('input', () => draftFill(entry));
-    input.addEventListener('blur', commit);
+    input.addEventListener('blur', () => commitFill(entry, false));
     input.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter') return;
       event.preventDefault();
-      commit();
+      const all = [...el.querySelectorAll('.blank-input')];
+      const pos = all.indexOf(input);
+      if (pos >= 0 && pos < all.length - 1) {
+        all[pos + 1].focus();
+      } else {
+        commitFill(entry, true);
+      }
     });
 
     wrap.append(input);
     return wrap;
   }
 
-  /** 把文本节点里的 {{}} 换成输入框，顺序就是文档顺序 */
+  /** 把文本节点里的 {{}} 换成输入框，跨节点连续编号 */
   function replaceHoles(frag, makeInput) {
     const walker = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT);
     const hits = [];
@@ -603,11 +633,15 @@ export function examView(el, params) {
       if (text.nodeValue && text.nodeValue.includes('{{}}')) hits.push(text);
     }
 
+    let blankIndex = 0;
     for (const text of hits) {
       const parts = text.nodeValue.split('{{}}');
       const holder = document.createDocumentFragment();
       parts.forEach((part, index) => {
-        if (index > 0) holder.append(makeInput(index - 1));
+        if (index > 0) {
+          holder.append(makeInput(blankIndex));
+          blankIndex += 1;
+        }
         if (part) holder.append(document.createTextNode(part));
       });
       text.replaceWith(holder);
@@ -700,13 +734,18 @@ export function examView(el, params) {
     const answers = answerOf(entry);
     input.value = answers && typeof answers[mark] === 'string' ? answers[mark] : '';
 
-    const commit = () => commitSlots(entry);
     input.addEventListener('input', () => draftSlots(entry));
-    input.addEventListener('blur', commit);
+    input.addEventListener('blur', () => commitSlots(entry, false));
     input.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter') return;
       event.preventDefault();
-      commit();
+      const all = [...el.querySelectorAll('.slot-input')];
+      const pos = all.indexOf(input);
+      if (pos >= 0 && pos < all.length - 1) {
+        all[pos + 1].focus();
+      } else {
+        commitSlots(entry, true);
+      }
     });
 
     wrap.append(input);
@@ -870,13 +909,38 @@ export function examView(el, params) {
     const question = entry.question;
     const explain = typeof question.explain === 'string' ? question.explain.trim() : '';
     const fallback = expectedText(entry);
-    if (!explain && !fallback) return null;
+    const verdict = state.verdicts[entry.qid];
+    const isFillLike = entry.type === 'fill' || entry.type === 'codefill';
+
+    if (!explain && !fallback && !isFillLike) return null;
 
     const box = node('section', 'q-ref');
     box.append(node('p', 'q-ref-label', explain ? '解析' : '正确答案'));
 
     const body = node('div', 'q-ref-body');
-    body.append(renderMarkdown(explain || fallback));
+
+    if (isFillLike && verdict && verdict.detail && Array.isArray(verdict.detail.parts) && verdict.detail.parts.length > 0) {
+      const list = node('ul', 'q-fill-breakdown');
+      const slots = Array.isArray(question.slots) ? question.slots : [];
+      verdict.detail.parts.forEach((part, idx) => {
+        const li = node('li', part.ok ? 'q-fill-row is-ok' : 'q-fill-row is-bad');
+        const label = entry.type === 'codefill' ? String(part.key || `空 ${idx + 1}`) : `第 ${idx + 1} 空`;
+        const ans = Array.isArray(part.expected) && part.expected.length > 0 ? part.expected[0] : '—';
+        const slotExplain = entry.type === 'codefill' && slots[idx] && typeof slots[idx].explain === 'string'
+          ? slots[idx].explain.trim() : '';
+        li.append(
+          node('span', 'q-fill-mark', part.ok ? '✓' : '✗'),
+          node('span', 'q-fill-label', label),
+          node('span', 'q-fill-ans', `标准答案：${ans}${slotExplain ? `（${slotExplain}）` : ''}`)
+        );
+        list.append(li);
+      });
+      body.append(list);
+      if (explain) body.append(renderMarkdown(explain));
+    } else {
+      body.append(renderMarkdown(explain || fallback));
+    }
+
     box.append(body);
     return box;
   }
@@ -888,31 +952,37 @@ export function examView(el, params) {
     if (!answer && rubric.length === 0) return null;
 
     const practice = state.mode === 'practice';
-    const open = practice || state.refOpen[entry.qid] === true;
+    const open = state.refOpen[entry.qid] === true;
 
     const box = node('section', 'q-ref');
 
     const head = node('div', 'q-ref-head');
-    head.append(node('p', 'q-ref-label', '参考答案'));
+    head.append(node('p', 'q-ref-label', '参考答案与评分点'));
 
-    if (!practice) {
-      if (open) {
-        const hide = node('button', 'link q-ref-toggle', '收起');
-        hide.type = 'button';
-        hide.addEventListener('click', () => {
-          state.refOpen[entry.qid] = false;
-          refreshTail(entry);
-        });
-        head.append(hide);
-      } else if (state.refConfirm !== entry.qid) {
-        const show = node('button', 'link q-ref-toggle', '看参考答案');
-        show.type = 'button';
-        show.addEventListener('click', () => {
-          state.refConfirm = entry.qid;
-          refreshTail(entry);
-        });
-        head.append(show);
-      }
+    if (open) {
+      const hide = node('button', 'link q-ref-toggle', '收起');
+      hide.type = 'button';
+      hide.addEventListener('click', () => {
+        state.refOpen[entry.qid] = false;
+        refreshTail(entry);
+      });
+      head.append(hide);
+    } else if (practice) {
+      const show = node('button', 'btn btn--secondary btn--compact q-ref-toggle', '查看参考答案与评分点');
+      show.type = 'button';
+      show.addEventListener('click', () => {
+        state.refOpen[entry.qid] = true;
+        refreshTail(entry);
+      });
+      head.append(show);
+    } else if (state.refConfirm !== entry.qid) {
+      const show = node('button', 'link q-ref-toggle', '看参考答案');
+      show.type = 'button';
+      show.addEventListener('click', () => {
+        state.refConfirm = entry.qid;
+        refreshTail(entry);
+      });
+      head.append(show);
     }
 
     box.append(head);
@@ -968,6 +1038,21 @@ export function examView(el, params) {
     const out = [];
 
     if (state.mode === 'practice'
+      && (entry.type === 'multi' || entry.type === 'fill' || entry.type === 'codefill')
+      && isAnswered(entry)
+      && !state.verdicts[entry.qid]
+      && !options.check) {
+      const check = node('button', 'btn btn--secondary', '判定本题');
+      check.type = 'button';
+      check.addEventListener('click', () => {
+        refreshTail(entry, { check: true });
+        paintSheet();
+      });
+      out.push(check);
+      return out;
+    }
+
+    if (state.mode === 'practice'
       && OBJECTIVE.has(entry.type)
       && !options.skipVerdict
       && isAnswered(entry)) {
@@ -976,14 +1061,12 @@ export function examView(el, params) {
       const ok = verdict.detail.correct;
 
       const line = node('div', ok ? 'q-verdict is-ok' : 'q-verdict is-bad');
-      line.append(node('p', 'q-verdict-text', ok ? '正确' : '不正确'));
+      line.append(node('p', 'q-verdict-text', ok ? '回答正确' : '回答不正确'));
       line.append(node('span', 'q-verdict-score', `${formatPoints(verdict.earned)} / ${formatPoints(verdict.max)}`));
       out.push(line);
 
-      if (!ok) {
-        const explain = buildExplain(entry);
-        if (explain) out.push(explain);
-      }
+      const explain = buildExplain(entry);
+      if (explain) out.push(explain);
 
       return out;
     }
@@ -996,64 +1079,118 @@ export function examView(el, params) {
     return out;
   }
 
+  function paintBlankMarks(entry) {
+    if (entry.type !== 'fill' && entry.type !== 'codefill') return;
+    const verdict = state.mode === 'practice' ? state.verdicts[entry.qid] : null;
+    const parts = verdict && verdict.detail && Array.isArray(verdict.detail.parts) ? verdict.detail.parts : null;
+    const map = new Map(parts ? parts.map((p) => [String(p.key), Boolean(p.ok)]) : []);
+    const selector = entry.type === 'fill' ? '.blank' : '.slot';
+    for (const wrap of el.querySelectorAll(selector)) {
+      const input = wrap.querySelector('input');
+      const key = entry.type === 'fill' ? `b${input && input.dataset.index}` : String(input && input.dataset.mark);
+      wrap.classList.remove('is-ok', 'is-bad');
+      if (parts && map.has(key)) {
+        wrap.classList.add(map.get(key) ? 'is-ok' : 'is-bad');
+      }
+    }
+  }
+
   function refreshTail(entry, options) {
     const tail = el.querySelector('.q-tail');
     if (!tail) return;
     tail.replaceChildren(...tailNodes(entry, options || {}));
     paintOptionMarks(entry);
+    paintBlankMarks(entry);
   }
 
   /* ---- 渲染：题头 / 导航 / 整题 ---- */
 
   function buildHead(entry) {
     const head = node('div', 'q-head');
-
+    head.tabIndex = -1;
+    head.setAttribute('aria-label', '第 ' + (entry.index + 1) + ' 题，共 ' + state.order.length + ' 题');
     const line = node('p', 'q-line');
-    line.append(node('span', 'q-index', String(entry.index + 1)));
-    line.append(node('span', 'q-total', `/ ${state.order.length} · ${formatPoints(entry.points)} 分`));
+    line.append(node('span', 'q-index', '第 ' + (entry.index + 1) + ' 题'));
+    line.append(node('span', 'q-total', formatPoints(entry.points) + ' 分'));
     head.append(line);
-
     const flagged = state.attempt.flags.includes(entry.qid);
-    const flag = node('button', flagged ? 'q-flag is-on' : 'q-flag', '标记');
+    const flag = node('button', flagged ? 'q-flag is-on' : 'q-flag', flagged ? '已标记' : '标记本题');
     flag.type = 'button';
     flag.setAttribute('aria-pressed', String(flagged));
     flag.addEventListener('click', () => toggleFlag(entry.qid));
     head.append(flag);
-
     return head;
+  }
+
+  function nextUnanswered(index) {
+    for (let offset = 1; offset < state.order.length; offset += 1) {
+      const entry = state.order[(index + offset) % state.order.length];
+      if (!isAnswered(entry)) return entry.index;
+    }
+    return null;
+  }
+
+  function buildProgress() {
+    const context = node('header', 'exam-context');
+    const title = node('div', 'exam-context-title');
+    title.append(node('p', 'eyebrow', state.mode === 'exam' ? '考试作答' : '自由练习'));
+    title.append(node('p', 'exam-cart-title', state.cart?.title || '当前卡带'));
+    const quick = node('button', 'btn btn--secondary btn--compact exam-pause-quick', '暂离');
+    quick.type = 'button';
+    quick.addEventListener('click', () => pause());
+    const top = node('div', 'exam-context-top');
+    top.append(title, quick);
+    const row = node('div', 'exam-progress-label');
+    row.append(node('span', null, '作答进度'));
+    const value = node('span', 'exam-progress-value', countAnswered() + ' / ' + state.order.length);
+    row.append(value);
+    const bar = document.createElement('progress');
+    bar.className = 'exam-progress';
+    bar.max = Math.max(1, state.order.length);
+    bar.value = countAnswered();
+    bar.setAttribute('aria-label', '已作答题数');
+    const notice = node('div', 'exam-save-notice');
+    notice.hidden = true;
+    notice.setAttribute('role', 'alert');
+    notice.append(node('span', null, ''));
+    const retry = node('button', 'link', '重试保存');
+    retry.type = 'button';
+    retry.addEventListener('click', retrySave);
+    notice.append(retry);
+    context.append(top, row, bar, notice);
+    return context;
   }
 
   function buildNav(entry) {
     const nav = node('div', 'q-nav');
-
     const prev = node('button', 'btn btn--secondary', '上一题');
     prev.type = 'button';
     prev.disabled = entry.index === 0;
     prev.addEventListener('click', () => go(entry.index - 1));
-
+    const skip = node('button', 'link q-skip', '下一未答');
+    skip.type = 'button';
+    skip.disabled = nextUnanswered(entry.index) == null;
+    skip.addEventListener('click', () => {
+      const next = nextUnanswered(entry.index);
+      if (next != null) go(next);
+    });
     const last = entry.index === state.order.length - 1;
-    const next = node('button', 'btn btn--secondary', last ? '交卷' : '下一题');
+    const next = node('button', 'btn btn--primary', last ? '检查并交卷' : '下一题');
     next.type = 'button';
     next.addEventListener('click', () => {
       if (last) requestSubmit();
       else go(entry.index + 1);
     });
-
-    nav.append(prev, next);
+    nav.append(prev, skip, next);
     return nav;
   }
 
   function buildQuestion(entry) {
     const box = node('div', 'exam-q');
-    box.append(buildHead(entry));
-    box.append(buildStem(entry));
-    box.append(buildBody(entry));
-
+    box.append(buildProgress(), buildHead(entry), buildStem(entry), buildBody(entry));
     const tail = node('div', 'q-tail');
     tail.append(...tailNodes(entry));
-    box.append(tail);
-
-    box.append(buildNav(entry));
+    box.append(tail, buildNav(entry));
     return box;
   }
 
@@ -1078,6 +1215,7 @@ export function examView(el, params) {
     state.refConfirm = null;
     markDirty();
     paintMain();
+    el.querySelector('.q-head')?.focus({ preventScroll: true });
     paintRail();
     paintSheet();
   }
@@ -1093,7 +1231,10 @@ export function examView(el, params) {
     const currentSection = current ? current.sectionId : null;
 
     const rows = state.sections.map((section) => {
-      const row = node('div', section.id === currentSection ? 'sec-row is-current' : 'sec-row');
+      const row = node('button', section.id === currentSection ? 'sec-row is-current' : 'sec-row');
+      row.type = 'button';
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', String(section.id === currentSection));
       row.dataset.section = section.id;
       row.append(node('span', 'sec-name', section.title));
       row.append(node('span', 'sec-count', `${answeredIn(section)}/${section.qids.length}`));
@@ -1117,47 +1258,67 @@ export function examView(el, params) {
 
   /* ---- 渲染：sheet ---- */
 
+  function mountSheetFilters() {
+    if (!shell.answerGrid || sheetFilters) return;
+    sheetFilters = node('div', 'sheet-filters');
+    sheetFilters.setAttribute('role', 'group');
+    sheetFilters.setAttribute('aria-label', '筛选题号');
+    for (const [key, label] of [['all', '全部'], ['unanswered', '未答'], ['flagged', '标记']]) {
+      const button = node('button', 'sheet-filter', label);
+      button.type = 'button';
+      button.dataset.filter = key;
+      button.addEventListener('click', () => {
+        state.sheetFilter = key;
+        paintSheet();
+      });
+      sheetFilters.append(button);
+    }
+    shell.answerGrid.before(sheetFilters);
+  }
+
   function paintSheet() {
     const total = state.order.length;
     const answered = countAnswered();
-
-    if (shell.answerCount) shell.answerCount.textContent = `${answered} / ${total}`;
-    if (shell.drawer) shell.drawer.textContent = `答题卡 ${answered}/${total}`;
-
+    if (shell.answerCount) shell.answerCount.textContent = answered + ' / ' + total;
+    if (shell.drawer) shell.drawer.textContent = '答题卡 ' + answered + '/' + total;
     if (shell.recentLabel) shell.recentLabel.textContent = '未答';
     if (shell.recent) {
-      const left = total - answered;
-      shell.recent.textContent = `${left} 题`;
-      shell.recent.classList.toggle('is-empty', left === 0);
+      shell.recent.textContent = (total - answered) + ' 题';
+      shell.recent.classList.toggle('is-empty', total === answered);
     }
-
+    const progress = el.querySelector('.exam-progress');
+    const value = el.querySelector('.exam-progress-value');
+    if (progress) progress.value = answered;
+    if (value) value.textContent = answered + ' / ' + total;
+    const skip = el.querySelector('.q-skip');
+    const current = currentEntry();
+    if (skip && current) skip.disabled = nextUnanswered(current.index) == null;
+    if (sheetFilters) {
+      for (const button of sheetFilters.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === state.sheetFilter));
+      }
+    }
     if (!shell.answerGrid) return;
-
-    const cells = state.order.map((entry, i) => {
-      const cell = node('button', 'answer-cell', String(i + 1));
+    const cells = [];
+    for (const entry of state.order) {
+      const flagged = state.attempt?.flags.includes(entry.qid);
+      if (state.sheetFilter === 'unanswered' && isAnswered(entry)) continue;
+      if (state.sheetFilter === 'flagged' && !flagged) continue;
+      const cell = node('button', 'answer-cell', String(entry.index + 1));
       cell.type = 'button';
       cell.dataset.qid = entry.qid;
-      cell.setAttribute('aria-label', `第 ${i + 1} 题`);
-
-      if (isAnswered(entry)) cell.classList.add('is-answered');
-      if (state.attempt && entry.qid === state.attempt.cursor) cell.classList.add('is-current');
-      if (state.attempt && state.attempt.flags.includes(entry.qid)) cell.classList.add('is-flagged');
-
+      const labels = ['第 ' + (entry.index + 1) + ' 题'];
+      if (isAnswered(entry)) { cell.classList.add('is-answered'); labels.push('已答'); }
+      if (entry.qid === state.attempt?.cursor) { cell.classList.add('is-current'); labels.push('当前'); }
+      if (flagged) { cell.classList.add('is-flagged'); labels.push('已标记'); }
+      cell.setAttribute('aria-label', labels.join('，'));
       const verdict = state.verdicts[entry.qid];
-      if (state.mode === 'practice' && verdict) {
-        cell.classList.add(verdict.detail.correct ? 'is-correct' : 'is-wrong');
-      }
-
-      cell.addEventListener('click', () => {
-        go(entry.index);
-        setDrawer(false);
-      });
-      return cell;
-    });
-
+      if (state.mode === 'practice' && verdict) cell.classList.add(verdict.detail.correct ? 'is-correct' : 'is-wrong');
+      cell.addEventListener('click', () => { go(entry.index); setDrawer(false); });
+      cells.push(cell);
+    }
+    if (!cells.length) cells.push(node('p', 'sheet-filter-empty', state.sheetFilter === 'flagged' ? '还没有标记题目' : '没有未答题目'));
     shell.answerGrid.replaceChildren(...cells);
-
-    // 答完立刻刷新状态栏，不用等下一秒的 tick
     updateStatus();
   }
 
@@ -1182,23 +1343,43 @@ export function examView(el, params) {
       return;
     }
 
-    const elapsed = Math.max(0, Date.now() - Number(state.attempt.startedAt || Date.now()));
+    const elapsed = Math.max(0, Date.now() - Number(state.attempt.startedAt || Date.now())
+      - (Number(state.attempt.pausedMs) || 0));
     shell.clock.textContent = formatClock(elapsed);
     shell.clock.classList.add('is-practice');
     shell.clock.classList.remove('is-alert', 'is-dim');
   }
 
+  async function retrySave() {
+    if (state.saveConflict) {
+      location.reload();
+      return;
+    }
+    const saved = await save();
+    if (saved && state.autoFailed) {
+      state.autoFailed = false;
+      autoSubmit();
+    }
+  }
+
   function updateStatus() {
-    if (!shell.status || !state.attempt) return;
+    if (!state.attempt) return;
+    const notice = el.querySelector('.exam-save-notice');
+    if (notice) {
+      notice.hidden = !state.saveError;
+      const message = notice.querySelector('span');
+      const retry = notice.querySelector('button');
+      if (message && message.textContent !== state.saveError) message.textContent = state.saveError;
+      if (retry) retry.textContent = state.saveConflict ? '重新打开' : '重试保存';
+    }
+    if (!shell.status) return;
     const total = state.order.length;
     const answered = countAnswered();
     const modeLabel = state.mode === 'exam' ? '考试' : '练习';
     const seconds = state.lastSavedAt ? Math.floor((Date.now() - state.lastSavedAt) / 1000) : null;
-    const saved = seconds == null ? '自动保存已开' : `已保存 · ${seconds} 秒前`;
-
-    // 拆两段：手机上只留「已保存 · N 秒前」，别挤成两行
+    const saved = state.saveError || (seconds == null ? '自动保存已开' : '已保存 · ' + seconds + ' 秒前');
     shell.status.replaceChildren(
-      node('span', 'st-mode', `${modeLabel} · 已答 ${answered}/${total} · `),
+      node('span', 'st-mode', modeLabel + ' · 已答 ' + answered + '/' + total + ' · '),
       node('span', 'st-save', saved)
     );
   }
@@ -1227,6 +1408,8 @@ export function examView(el, params) {
   function paintSubmit() {
     const button = shell.submit;
     if (!button) return;
+    if (pauseButton) pauseButton.hidden = state.confirmOpen;
+    if (redoButton) redoButton.hidden = state.confirmOpen;
 
     if (state.confirmOpen) {
       button.hidden = true;
@@ -1269,32 +1452,158 @@ export function examView(el, params) {
   async function submit(auto) {
     if (!state.attempt || state.attempt.status !== 'active' || state.finished) return;
     state.finished = true;
+    leaveController?.abort();
+    el.inert = true;
+    if (pauseButton) pauseButton.disabled = true;
+    if (redoButton) redoButton.disabled = true;
+    if (shell.submit) shell.submit.disabled = true;
 
     state.confirmOpen = false;
     paintSubmit();
     stopTicker();
 
-    await flushSave();
-
-    state.attempt.status = 'submitted';
-    state.attempt.submittedAt = Date.now();
-
-    try {
-      await db.put('attempts', snapshot());
-    } catch (err) {
-      console.error('[exam] 交卷写入失败', err);
-      toast('交卷写入失败，检查本机存储');
+    window.clearTimeout(state.saveTimer);
+    const saved = await save({ status: 'submitted', submittedAt: Date.now() });
+    if (!saved) {
+      state.autoFailed = auto;
       state.finished = false;
-      startTicker();
+      el.inert = false;
+      if (pauseButton) pauseButton.disabled = false;
+      if (shell.submit) shell.submit.disabled = false;
+      if (state.alive) startTicker();
       return;
     }
 
+    if (!state.alive) return;
     if (auto) toast('时间到，已自动交卷', 3200);
     location.hash = `#/result/${state.attempt.id}`;
   }
 
+  async function pause(target = '#/shelf') {
+    if (!state.attempt || state.attempt.status !== 'active' || state.finished) return false;
+    const now = Date.now();
+    if (state.mode === 'exam' && state.attempt.deadline && state.attempt.deadline <= now) {
+      submit(true);
+      return false;
+    }
+    state.finished = true;
+    el.inert = true;
+    if (pauseButton) pauseButton.disabled = true;
+    if (redoButton) redoButton.disabled = true;
+    if (shell.submit) shell.submit.disabled = true;
+    stopTicker();
+    const saved = await save({ status: 'paused', pausedAt: now });
+    if (!saved) {
+      state.finished = false;
+      el.inert = false;
+      if (pauseButton) pauseButton.disabled = false;
+      if (shell.submit) shell.submit.disabled = false;
+      if (state.alive) startTicker();
+      return false;
+    }
+    if (state.alive) {
+      toast('进度已保存，稍后可从卡槽继续');
+      location.hash = target;
+    }
+    return true;
+  }
+
+  function onLeaveExam(event) {
+    if (!state.alive || !state.attempt || state.finished || state.attempt.status !== 'active') return;
+    event.preventDefault();
+    if (state.leavePrompt) return;
+    state.leavePrompt = true;
+    leaveController = new AbortController();
+    confirmAction({
+      signal: leaveController.signal,
+      title: '暂离本次作答？',
+      message: '保存当前进度后可以从卡槽继续。暂离期间考试计时会暂停。',
+      confirmText: '保存并离开',
+      cancelText: '继续作答',
+    }).then(async (accepted) => {
+      state.leavePrompt = false;
+      leaveController = null;
+      if (!accepted || !state.alive) {
+        window.dispatchEvent(new Event('overload:navigation-cancelled'));
+        return;
+      }
+      const saved = await pause(event.detail.target);
+      if (!saved) window.dispatchEvent(new Event('overload:navigation-cancelled'));
+    });
+  }
+
+  async function redo() {
+    if (!state.attempt || state.attempt.status !== 'active' || state.finished) return;
+    const label = state.mode === 'practice' ? '练习' : '考试';
+    const ok = await confirmAction({
+      title: `重做本卷`,
+      message: `确定清空当前${label}进度并重新开始吗？本轮已作答内容不会保留，选择题选项顺序会重新随机。`,
+      confirmLabel: '确认重做',
+    });
+    if (!ok || !state.alive || state.finished) return;
+
+    window.clearTimeout(state.saveTimer);
+    state.saveTimer = 0;
+    stopTicker();
+
+    const oldId = state.attempt.id;
+    let freshCart;
+    try {
+      const record = await db.get('cartridges', state.cartId);
+      if (!record || !record.data) {
+        toast('找不到原卡带，无法重做');
+        startTicker();
+        return;
+      }
+      freshCart = record.data;
+      if (oldId) await db.delete('attempts', oldId);
+    } catch (err) {
+      console.error('[exam] 重做清理旧作答失败', err);
+      toast('重做失败，请检查本机存储');
+      startTicker();
+      return;
+    }
+
+    if (!state.alive) return;
+
+    state.cart = freshCart;
+    buildIndex(state.cart);
+    const candidate = createAttempt();
+    try {
+      await db.put('attempts', candidate);
+    } catch (err) {
+      console.error('[exam] 重做写入新作答失败', err);
+      toast('创建新作答失败，请检查本机存储');
+      return;
+    }
+    if (!state.alive) return;
+
+    state.attempt = reconcile(candidate);
+    if (candidate.cartSnapshot) {
+      state.cart = candidate.cartSnapshot;
+      buildIndex(state.cart);
+      state.attempt = reconcile(candidate);
+    }
+    state.verdicts = {};
+    state.refOpen = {};
+    state.refConfirm = null;
+    state.confirmOpen = false;
+    state.sheetFilter = 'all';
+    state.saveError = '';
+    state.saveConflict = false;
+    state.persistedLocal = snapshot();
+    state.lastSavedAt = Date.now();
+
+    paintRail();
+    paintMain();
+    paintSheet();
+    paintSubmit();
+    startTicker();
+    toast('已清空旧进度，重新开始本卷');
+  }
+
   function autoSubmit() {
-    if (state.finished) return;
+    if (state.finished || state.autoFailed) return;
     submit(true);
   }
 
@@ -1307,17 +1616,22 @@ export function examView(el, params) {
   }
 
   function onKeydown(event) {
-    if (!state.alive || !state.attempt || state.attempt.status !== 'active') return;
+    if (!state.alive || state.finished || !state.attempt || state.attempt.status !== 'active') return;
 
     const target = event.target;
     const tag = target && target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (target && target.isContentEditable) return;
+    if (target?.closest('dialog')) return;
+    if (target?.closest('button, a') && (event.key === 'Enter' || event.key === ' ')) return;
 
     const entry = currentEntry();
     if (!entry) return;
 
-    if (event.ctrlKey && event.key === 'Enter') {
+    const shortcuts = getShortcuts();
+    const action = matchAction(event, shortcuts);
+
+    if (action === 'submit') {
       event.preventDefault();
       requestSubmit();
       return;
@@ -1332,32 +1646,60 @@ export function examView(el, params) {
       return;
     }
 
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-
-    const key = event.key;
-
-    if (key === 'ArrowDown' || key === 'j' || key === 'J') {
-      event.preventDefault();
-      go(entry.index + 1);
-      return;
-    }
-
-    if (key === 'ArrowUp' || key === 'k' || key === 'K') {
+    if (action === 'prev') {
       event.preventDefault();
       go(entry.index - 1);
       return;
     }
 
-    if (key === 'f' || key === 'F') {
+    if (action === 'next') {
+      event.preventDefault();
+      go(entry.index + 1);
+      return;
+    }
+
+    if (action === 'flag') {
       event.preventDefault();
       toggleFlag(entry.qid);
       return;
     }
 
-    if (key === 'Enter') {
+    if (action === 'confirmNext') {
       event.preventDefault();
       if (entry.index === state.order.length - 1) requestSubmit();
       else go(entry.index + 1);
+      return;
+    }
+
+    if (action && action.startsWith('opt')) {
+      const idx = Number(action.slice(3)) - 1;
+      if (entry.type === 'judge' && (idx === 0 || idx === 1)) {
+        event.preventDefault();
+        pickJudge(entry, idx === 0);
+        return;
+      }
+      const options = Array.isArray(entry.question.options) ? entry.question.options : [];
+      if (idx >= 0 && idx < options.length) {
+        const letter = LETTERS[idx];
+        event.preventDefault();
+        if (entry.type === 'single' || entry.type === 'multi') pickOption(entry, letter);
+        return;
+      }
+    }
+
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const key = event.key;
+
+    if (key === 'j' || key === 'J') {
+      event.preventDefault();
+      go(entry.index + 1);
+      return;
+    }
+
+    if (key === 'k' || key === 'K') {
+      event.preventDefault();
+      go(entry.index - 1);
       return;
     }
 
@@ -1371,8 +1713,7 @@ export function examView(el, params) {
     if (at < 0 || at >= options.length) return;
 
     event.preventDefault();
-    if (entry.type === 'single') pickOption(entry, letter);
-    else if (entry.type === 'multi') pickOption(entry, letter);
+    if (entry.type === 'single' || entry.type === 'multi') pickOption(entry, letter);
   }
 
   /* ---- 手机抽屉 ---- */
@@ -1390,11 +1731,11 @@ export function examView(el, params) {
   /* ---- 可见性 / 卸载前落盘 ---- */
 
   function onVisibility() {
-    if (document.visibilityState === 'hidden') flushSave();
+    if (document.visibilityState === 'hidden' && !state.finished) flushSave();
   }
 
   function onPageHide() {
-    flushSave();
+    if (!state.finished) flushSave();
   }
 
   /* ---- 启动 ---- */
@@ -1422,22 +1763,28 @@ export function examView(el, params) {
     state.cart = record.data;
     buildIndex(state.cart);
 
-    let restored = null;
+    if (state.order.length === 0) {
+      el.replaceChildren(node('p', 'empty-label', '这张卡带没有题目，请返回卡槽。'));
+      return;
+    }
+    let opened;
     try {
-      restored = await findActive();
+      opened = await openAttempt(createAttempt());
     } catch (err) {
-      console.warn('[exam] 读作答记录失败，按新开处理', err);
+      console.error('[exam] 打开作答失败', err);
+      el.replaceChildren(node('p', 'empty-label', '无法打开作答记录，请检查本机存储后刷新。'));
+      return;
     }
     if (!state.alive) return;
 
-    if (restored) {
-      state.attempt = reconcile(restored);
-      state.lastSavedAt = Date.now();
-    } else {
-      state.attempt = createAttempt();
-      await save();
-      state.lastSavedAt = Date.now();
+    state.attempt = reconcile(opened.record);
+    if (opened.record.cartSnapshot) {
+      state.cart = opened.record.cartSnapshot;
+      buildIndex(state.cart);
+      state.attempt = reconcile(opened.record);
     }
+    state.persistedLocal = snapshot();
+    state.lastSavedAt = Date.now();
     if (!state.alive) return;
 
     if (state.attempt.status !== 'active') {
@@ -1449,7 +1796,8 @@ export function examView(el, params) {
 
     document.body.classList.add('exam-mode');
     if (shell.answerGrid) shell.answerGrid.removeAttribute('aria-hidden');
-    if (shell.hint) shell.hint.textContent = HINT;
+    mountSheetFilters();
+    if (shell.hint) shell.hint.textContent = buildExamHint();
 
     if (shell.submit) {
       shell.submit.className = 'btn btn--primary btn--block';
@@ -1458,19 +1806,27 @@ export function examView(el, params) {
       shell.submit.removeAttribute('title');
       shell.submit.textContent = '交卷';
       shell.submit.addEventListener('click', requestSubmit);
+      pauseButton = node('button', 'btn btn--secondary btn--block', '暂离并保存');
+      pauseButton.type = 'button';
+      pauseButton.addEventListener('click', () => pause());
+      redoButton = node('button', 'btn btn--secondary btn--block', '重做本卷');
+      redoButton.type = 'button';
+      redoButton.addEventListener('click', () => redo());
+      shell.submit.after(pauseButton, redoButton);
     }
 
-    paintRail();
+      paintRail();
     paintMain();
     paintSheet();
     paintSubmit();
     startTicker();
 
-    if (restored) toast('已恢复上次进度');
+    if (opened.restored) toast('已恢复上次进度');
   }
 
   /* ---- 接线 ---- */
 
+  window.addEventListener('overload:leave-exam', onLeaveExam);
   document.addEventListener('keydown', onKeydown);
   document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('pagehide', onPageHide);
@@ -1486,16 +1842,19 @@ export function examView(el, params) {
 
   return function cleanup() {
     state.alive = false;
+    leaveController?.abort();
     stopTicker();
     window.clearTimeout(state.saveTimer);
-    flushSave();
+    if (!state.finished) flushSave();
 
+    window.removeEventListener('overload:leave-exam', onLeaveExam);
     document.removeEventListener('keydown', onKeydown);
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('pagehide', onPageHide);
     if (shell.railList) shell.railList.removeEventListener('click', onRailClick);
     if (shell.drawer) shell.drawer.removeEventListener('click', onDrawerClick);
 
+    if (sheetFilters) { sheetFilters.remove(); sheetFilters = null; }
     document.body.classList.remove('exam-mode');
     setDrawer(false);
 
@@ -1522,6 +1881,15 @@ export function examView(el, params) {
       shell.submit.title = '待 M1 接通';
       shell.submit.textContent = '交卷';
     }
+    if (pauseButton) {
+      pauseButton.remove();
+      pauseButton = null;
+    }
+    if (redoButton) {
+      redoButton.remove();
+      redoButton = null;
+    }
+    el.inert = false;
     if (state.confirmEl) {
       state.confirmEl.remove();
       state.confirmEl = null;

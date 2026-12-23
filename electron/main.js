@@ -18,10 +18,16 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, session, ipcMain } = require('electron');
 
 const HOST = '127.0.0.1';
-const PORT = 8791;
+const PREVIEW = !app.isPackaged && process.env.OVERLOAD_PREVIEW === '1';
+if (PREVIEW) {
+  const previewData = path.join(__dirname, '..', 'dist', '预览数据');
+  fs.mkdirSync(previewData, { recursive: true });
+  app.setPath('userData', previewData);
+}
+const PORT = PREVIEW ? 0 : 8791;
 
 // 站根 / 应用根：
 //   打包后 —— resources/app 里直接躺着 main.js、app/、tools/、cartridges/，就是 __dirname
@@ -33,6 +39,127 @@ const APP_ROOT = fs.existsSync(path.join(__dirname, 'app', 'index.html'))
 
 let serverHandle = null;
 let mainWindow = null;
+let splashWindow = null;
+
+const TITLEBAR_THEMES = {
+  light: { color: '#EAE6DB', symbolColor: '#1A1B1E', height: 56, bg: '#F3F1EA' },
+  dark: { color: '#181A20', symbolColor: '#F2F0E9', height: 56, bg: '#141519' },
+};
+
+function createSplashWindow() {
+  const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background-color: #F3F1EA;
+    background-image: radial-gradient(rgba(26,27,30,0.12) 1px, transparent 1px);
+    background-size: 16px 16px;
+    font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    color: #1A1B1E;
+    display: grid; place-items: center; padding: 16px;
+    user-select: none; -webkit-app-region: drag;
+  }
+  .card {
+    width: 100%; height: 100%;
+    background: #FFFDF8;
+    border: 2px solid #1A1B1E;
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 #1A1B1E;
+    padding: 22px 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .top { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 38px; height: 38px; border-radius: 9px;
+    background: #E06D32; border: 1.5px solid #1A1B1E;
+    box-shadow: 0 2px 0 #1A1B1E;
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 3px; padding-bottom: 8px; flex-shrink: 0;
+  }
+  .mark i { display: block; width: 4px; background: #fff; border-radius: 1.5px; }
+  .mark i:nth-child(1) { height: 8px; }
+  .mark i:nth-child(2) { height: 17px; }
+  .mark i:nth-child(3) { height: 12px; }
+  .title { font-size: 19px; font-weight: 800; letter-spacing: .05em; line-height: 1.2; }
+  .sub { font-size: 12px; color: #57564F; margin-top: 3px; font-weight: 600; }
+  .status { font-size: 13px; font-weight: 700; color: #1A1B1E; margin: 0 0 10px; }
+  .track {
+    width: 100%; height: 10px; border-radius: 999px;
+    background: #EAE6DB; border: 1.5px solid #1A1B1E; overflow: hidden;
+    position: relative;
+  }
+  .bar {
+    position: absolute; inset: 0 auto 0 0; width: 42%;
+    background: #E06D32; border-radius: 999px;
+    animation: slide 1.15s ease-in-out infinite;
+  }
+  @keyframes slide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(260%); }
+  }
+  .foot { font-size: 11px; color: #7E7C73; display: flex; justify-content: space-between; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div class="mark"><i></i><i></i><i></i></div>
+      <div>
+        <div class="title">OVERLOAD · 过载</div>
+        <div class="sub">卡带式离线刷题工作台</div>
+      </div>
+    </div>
+    <div>
+      <p class="status" id="st">正在通电启动本地服务…</p>
+      <div class="track"><div class="bar"></div></div>
+      <div class="foot"><span>本机离线运行</span><span>请稍候片刻</span></div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const win = new BrowserWindow({
+    width: 400,
+    height: 224,
+    frame: false,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    alwaysOnTop: true,
+    skipTaskbar: false,
+    center: true,
+    show: true,
+    backgroundColor: '#F3F1EA',
+    icon: path.join(APP_ROOT, 'app', 'assets', 'icon-512.png'),
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  win.on('closed', () => {
+    if (splashWindow === win) splashWindow = null;
+  });
+  return win;
+}
+
+function updateSplash(message) {
+  if (!splashWindow || splashWindow.isDestroyed()) return;
+  const safe = JSON.stringify(String(message || ''));
+  splashWindow.webContents.executeJavaScript(`var el=document.getElementById('st');if(el)el.textContent=${safe};`).catch(() => {});
+}
+
+function closeSplash() {
+  if (splashWindow && !splashWindow.isDestroyed()) {
+    splashWindow.close();
+  }
+  splashWindow = null;
+}
 
 // 排查用：OVERLOAD_DEBUG=1 时把启动/退出关键点写进临时目录的 overload-main.log
 const DEBUG = process.env.OVERLOAD_DEBUG === '1';
@@ -45,7 +172,7 @@ function trace(...args) {
   } catch {
     /* 日志写不进去不该影响启动 */
   }
-  console.log('[overload]', ...args);
+
 }
 
 /** 起本机静态服务；端口被占就抛 EADDRINUSE，交给上层弹窗 */
@@ -56,17 +183,27 @@ async function startLocalServer() {
 }
 
 function createWindow(origin) {
+  const isWin = process.platform === 'win32';
   const win = new BrowserWindow({
-    width: 880,
-    height: 1000,
-    minWidth: 720,
+    width: 1220,
+    height: 860,
+    minWidth: 760,
     minHeight: 600,
     show: false,
-    backgroundColor: '#FBF6EE',
+    backgroundColor: TITLEBAR_THEMES.light.bg,
     title: '过载 OVERLOAD',
     autoHideMenuBar: true,
+    ...(isWin ? {
+      titleBarStyle: 'hidden',
+      titleBarOverlay: {
+        color: TITLEBAR_THEMES.light.color,
+        symbolColor: TITLEBAR_THEMES.light.symbolColor,
+        height: TITLEBAR_THEMES.light.height,
+      },
+    } : {}),
     icon: path.join(APP_ROOT, 'app', 'assets', 'icon-512.png'),
     webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -78,7 +215,19 @@ function createWindow(origin) {
   win.setMenuBarVisibility(false);
   win.removeMenu();
 
-  win.once('ready-to-show', () => win.show());
+  let shown = false;
+  function revealMain() {
+    if (shown || win.isDestroyed()) return;
+    shown = true;
+    win.show();
+    closeSplash();
+  }
+
+  win.once('ready-to-show', revealMain);
+  win.webContents.once('did-finish-load', () => {
+    setTimeout(revealMain, 180);
+  });
+  win.webContents.on('did-fail-load', () => closeSplash());
 
   // 只在壳自己的 origin 里导航，别的一律丢给系统浏览器，窗口本身不跑外部页面
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -105,6 +254,7 @@ function createWindow(origin) {
 }
 
 async function quitWithError(title, detail) {
+  closeSplash();
   dialog.showErrorBox(title, detail);
   app.quit();
 }
@@ -126,9 +276,29 @@ if (!gotTheLock) {
     trace('ready');
     Menu.setApplicationMenu(null);
 
+    splashWindow = createSplashWindow();
+
+    ipcMain.on('overload:set-theme', (_event, theme) => {
+      if (!mainWindow || mainWindow.isDestroyed()) return;
+      const spec = theme === 'dark' ? TITLEBAR_THEMES.dark : TITLEBAR_THEMES.light;
+      try {
+        mainWindow.setBackgroundColor(spec.bg);
+        if (typeof mainWindow.setTitleBarOverlay === 'function') {
+          mainWindow.setTitleBarOverlay({
+            color: spec.color,
+            symbolColor: spec.symbolColor,
+            height: spec.height,
+          });
+        }
+      } catch (err) {
+        trace('setTitleBarOverlay failed', String(err && err.message));
+      }
+    });
+
     try {
       serverHandle = await startLocalServer();
       trace('server up', serverHandle.origin, 'root =', APP_ROOT);
+      updateSplash('正在装载本机卡带库与界面…');
     } catch (err) {
       trace('server failed', (err && err.code) || '', String(err && err.message));
       if (err && err.code === 'EADDRINUSE') {
@@ -143,6 +313,15 @@ if (!gotTheLock) {
     }
 
     try {
+      // 桌面版直接读取本机文件。仅移除旧页面缓存，保留 IndexedDB 等学习数据。
+      try {
+        await session.defaultSession.clearStorageData({
+          origin: serverHandle.origin,
+          storages: ['serviceworkers', 'cachestorage'],
+        });
+      } catch (err) {
+        trace('desktop page cache refresh failed', String(err && err.message));
+      }
       mainWindow = createWindow(serverHandle.origin);
       trace('window created');
     } catch (err) {
@@ -157,7 +336,6 @@ if (!gotTheLock) {
       }
     });
   });
-
   app.on('window-all-closed', () => {
     trace('window-all-closed → quit');
     app.quit();

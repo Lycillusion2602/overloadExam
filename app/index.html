@@ -1,36 +1,95 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('overload.theme');
+        var theme = (saved === 'dark' || saved === 'light')
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    #boot-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: #F3F1EA; color: #1A1B1E; font: 15px/1.6 system-ui, "Microsoft YaHei", "PingFang SC", sans-serif; }
+    [data-theme="dark"] #boot-screen { background: #141519; color: #F2F0E9; }
+    #boot-screen .boot-panel { width: min(100%, 340px); padding: 26px; border-radius: 12px; background: #FFFDF8; border: 1.5px solid #1A1B1E; box-shadow: 4px 4px 0 #1A1B1E; }
+    [data-theme="dark"] #boot-screen .boot-panel { background: #1E2026; border-color: #3B3E4A; box-shadow: 4px 4px 0 #08090C; }
+    #boot-screen strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: .04em; }
+    #boot-screen p { margin: 8px 0 0; color: #5C5B54; font-size: 14px; }
+    [data-theme="dark"] #boot-screen p { color: #A2A5B3; }
+    #boot-screen button { margin-top: 16px; padding: 8px 16px; border: 1.5px solid #1A1B1E; border-radius: 8px; background: #E06D32; color: #fff; font-weight: 700; box-shadow: 0 3px 0 #1A1B1E; cursor: pointer; font: inherit; font-size: 14px; }
+    #boot-screen [hidden] { display: none; }
+  </style>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FBF6EE">
+  <meta name="theme-color" content="#F3F1EA">
   <meta name="description" content="过载 OVERLOAD —— 卡带式答题机">
   <title>OVERLOAD 过载</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F7E1CB'/%3E%3Crect x='3' y='7' width='2' height='5' fill='%232E5F66'/%3E%3Crect x='7' y='4' width='2' height='8' fill='%232E5F66'/%3E%3Crect x='11' y='6' width='2' height='6' fill='%232E5F66'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23E06D32'/%3E%3Crect x='3' y='7' width='2' height='5' fill='%23ffffff'/%3E%3Crect x='7' y='4' width='2' height='8' fill='%23ffffff'/%3E%3Crect x='11' y='6' width='2' height='6' fill='%23ffffff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/exam.css">
   <link rel="stylesheet" href="css/wrong.css">
+  <link rel="stylesheet" href="css/experience.css">
 </head>
 <body>
+  <div id="boot-screen" role="status" aria-live="polite">
+    <div class="boot-panel">
+      <strong>OVERLOAD · 过载</strong>
+      <p id="boot-message">正在打开卡槽…</p>
+      <noscript><p>请启用 JavaScript 后重新打开应用。</p></noscript>
+      <button id="boot-retry" type="button" hidden>重新载入</button>
+    </div>
+  </div>
   <header class="topbar">
-    <a class="brand" href="#/shelf" aria-label="OVERLOAD 过载，回到卡槽">
+    <a class="brand" href="#/shelf" aria-label="OVERLOAD 过载，回到工作台">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="brand-name">OVERLOAD</span>
       <span class="brand-sub">过载</span>
     </a>
 
     <nav class="nav" id="nav" aria-label="主导航">
-      <a class="nav-item" href="#/shelf" data-route="/shelf">卡槽</a>
-      <a class="nav-item" href="#/wrong" data-route="/wrong">错题本</a>
-      <a class="nav-item" href="#/settings" data-route="/settings">设置</a>
+      <a class="nav-item" href="#/shelf" data-route="/shelf">
+        <svg class="nav-ico" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="14" height="11" rx="2"/><circle cx="6.2" cy="9" r="1.4"/><circle cx="11.8" cy="9" r="1.4"/><path d="M5 14.5 6 12h6l1 2.5"/></svg>
+        <span>工作台</span>
+      </a>
+      <a class="nav-item" href="#/wrong" data-route="/wrong">
+        <svg class="nav-ico" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3h9a1 1 0 0 1 1 1v11.5l-5.5-3.3-5.5 3.3V4a1 1 0 0 1 1-1Z"/></svg>
+        <span>错题本</span>
+      </a>
+      <a class="nav-item" href="#/settings" data-route="/settings">
+        <svg class="nav-ico" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h3.5M10.5 5.5H15M3 12.5h7.5M14.5 12.5H15"/><circle cx="8.5" cy="5.5" r="2"/><circle cx="12.5" cy="12.5" r="2"/></svg>
+        <span>设置</span>
+      </a>
     </nav>
 
     <div class="topbar-side">
-      <span class="led" aria-hidden="true"></span>
-      <span class="local">本地</span>
-      <button class="btn btn--secondary btn--compact" id="import-btn" type="button">插卡</button>
+      <span class="local-pill"><span class="led" aria-hidden="true"></span><span class="local">本机保存</span></span>
+      <button class="guide-button" id="guide-btn" type="button">
+        <svg class="nav-ico" viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M5 8h.01M8 8h.01M11 8h.01M13 8h.01M6 11h6"/></svg>
+        <span>快捷键</span>
+      </button>
+      <button class="guide-button" id="spec-btn" type="button" title="查看卡带书写规范并一键复制给 AI 生成题库">
+        <svg class="nav-ico" viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h6l3.5 3.5v9.5a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z"/><path d="M10.5 2.5V6H14M6.5 9.5h5M6.5 12.5h3.5"/></svg>
+        <span>卡带规范</span>
+      </button>
+      <button class="theme-button" id="theme-btn" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+        <svg class="icon-sun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.5"></circle>
+          <path d="M10 2.5v1.8M10 15.7v1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M2.5 10h1.8M15.7 10h1.8M4.7 15.3L6 14M14 6l1.3-1.3"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16.5 12.2A6.5 6.5 0 0 1 7.8 3.5a6.5 6.5 0 1 0 8.7 8.7Z"></path>
+        </svg>
+      </button>
+      <button class="btn btn--primary btn--compact" id="import-btn" type="button">
+        <svg class="nav-ico" viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V3.5M5.8 6.8 9 3.5l3.2 3.3M3.5 12.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg>
+        <span>导入卡带</span>
+      </button>
     </div>
   </header>
 
@@ -73,7 +132,7 @@
       <span class="statusbar-hint" id="hint">点导航切换 · 插卡开始</span>
       <button class="statusbar-drawer" id="drawer-btn" type="button" aria-expanded="false" aria-controls="sheet">答题卡 0/0</button>
     </span>
-    <span class="statusbar-right">OL-51 · 8787</span>
+    <span class="statusbar-right">OVERLOAD · 离线学习</span>
   </footer>
 
   <!-- 拖放插卡时的整页描边层：纯装饰，不接收指针事件 -->
@@ -81,13 +140,71 @@
 
   <div id="toast" hidden role="status" aria-live="polite"></div>
 
+  <dialog class="action-dialog guide-dialog" id="guide-dialog" aria-labelledby="guide-title">
+    <h2 id="guide-title">使用指南</h2>
+    <p>从工作台选择卡带，开始考试或练习。也可以导入 JSON 卡带或将文件拖入窗口。</p>
+    <dl class="guide-shortcuts">
+      <div><dt>切换题目</dt><dd><kbd>↑</kbd> <kbd>↓</kbd> 或 <kbd>J</kbd> <kbd>K</kbd></dd></div>
+      <div><dt>选择选项</dt><dd><kbd>1</kbd> – <kbd>6</kbd> 或 <kbd>A</kbd> – <kbd>E</kbd></dd></div>
+      <div><dt>标记本题</dt><dd><kbd>F</kbd></dd></div>
+      <div><dt>下一题</dt><dd><kbd>Enter</kbd></dd></div>
+      <div><dt>检查并交卷</dt><dd><kbd>Ctrl</kbd> + <kbd>Enter</kbd></dd></div>
+    </dl>
+    <p class="guide-note">作答会自动保存。选择暂离可暂停计时，之后从工作台继续。</p>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn btn--secondary" id="guide-custom-btn" type="button">自定义快捷键</button>
+      <button class="btn btn--primary" type="submit">知道了</button>
+    </form>
+  </dialog>
+
+  <dialog class="action-dialog spec-dialog" id="spec-dialog" aria-labelledby="spec-title">
+    <h2 id="spec-title">制作与导入卡带</h2>
+    <div class="spec-tabs" role="tablist">
+      <button class="sheet-filter" id="spec-tab-prompt" type="button" role="tab" aria-selected="true" aria-pressed="true">① 复制提示词给 AI</button>
+      <button class="sheet-filter" id="spec-tab-paste" type="button" role="tab" aria-selected="false" aria-pressed="false">② 粘贴 JSON 直接导入</button>
+    </div>
+
+    <div id="spec-pane-prompt">
+      <p>无需配置 API。点击下方一键复制，把提示词和你的题库 / 笔记发给任意 AI，拿到 JSON 后切到「② 粘贴 JSON 直接导入」即可直接进卡槽。</p>
+      <pre class="spec-code" id="spec-code"></pre>
+      <form method="dialog" class="dialog-actions">
+        <button class="btn btn--secondary" type="submit">关闭</button>
+        <button class="btn btn--primary" id="spec-copy-btn" type="button">一键复制给 AI</button>
+      </form>
+    </div>
+
+    <div id="spec-pane-paste" hidden>
+      <p>直接把 AI 输出的 JSON（包含 <code>```json</code> 代码块也可以，会自动剥离）粘贴到下方，点击导入即可生效。</p>
+      <textarea class="spec-textarea" id="spec-paste-input" rows="12" spellcheck="false" placeholder='粘贴卡带 JSON（例如 { "format": "overload-cartridge/1", ... }）'></textarea>
+      <div class="spec-paste-feedback" id="spec-paste-feedback" aria-live="polite"></div>
+      <div class="dialog-actions">
+        <button class="btn btn--secondary" id="spec-paste-close" type="button">关闭</button>
+        <button class="btn btn--secondary" id="spec-paste-clear" type="button">清空</button>
+        <button class="btn btn--primary" id="spec-paste-import" type="button">校验并导入卡带</button>
+      </div>
+    </div>
+  </dialog>
+
   <input type="file" id="import-input" accept=".json,application/json" hidden>
 
   <script type="module" src="js/main.js"></script>
+  <script>
+    document.getElementById('boot-retry').addEventListener('click', function () { location.reload(); });
+    window.setTimeout(function () {
+      var screen = document.getElementById('boot-screen');
+      if (!screen) return;
+      document.getElementById('boot-message').textContent = location.protocol === 'file:'
+        ? '请运行启动.bat，或用本地服务打开应用。'
+        : '启动时间较长，请重新载入。';
+      var retry = document.getElementById('boot-retry');
+      retry.hidden = false;
+    }, 5000);
+  </script>
 
   <!-- PWA：只在 http/https 下注册，file:// 跳过（ESM 与 SW 都要安全上下文） -->
   <script>
-    if (location.protocol === 'http:' || location.protocol === 'https:') {
+    if (!/\bElectron\//.test(navigator.userAgent) && 'serviceWorker' in navigator
+      && (location.protocol === 'http:' || location.protocol === 'https:')) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('sw.js').catch(function (err) {
           console.warn('[pwa] Service Worker 注册失败', err);

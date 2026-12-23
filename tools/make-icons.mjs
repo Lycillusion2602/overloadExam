@@ -3,7 +3,7 @@
 // tools/make-icons.mjs —— 生成 PWA 图标（192 / 512）
 //
 // 零依赖：只用 node:zlib 手写 PNG（IHDR / IDAT / IEND），不装 sharp / canvas。
-// 图形照品牌标：米白底 #FBF6EE + 三条黛青 #2E5F66 竖条（比例 8 : 16 : 12，
+// 图形照品牌标：钴蓝底 #284BE0 + 三条白色竖条（比例 8 : 16 : 12，
 // 底对齐，条宽 3 / 间距 4 —— 与 app.css 的 .brand-mark 同一套数字，按 192 放大）。
 //
 // 用法：node tools/make-icons.mjs
@@ -18,9 +18,9 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.resolve(HERE, '..', 'app', 'assets');
 
-// 色板 v4.1（与 app/css/app.css 一致，不引入第 10 个颜色）
-const BG = [0xfb, 0xf6, 0xee]; // #FBF6EE
-const BAR = [0x2e, 0x5f, 0x66]; // #2E5F66 黛青
+// 工作台品牌色，与 experience.css 的主色一致。
+const BG = [0xe0, 0x6d, 0x32]; // #E06D32 暖陶土橙
+const BAR = [0xff, 0xff, 0xff]; // #FFFFFF 白色
 
 // 192 基准几何：条宽 20 / 间距 16 / 高 56·112·84 / 基线 152（上留 40 下留 40）
 const BASE = 192;
@@ -142,7 +142,7 @@ async function main() {
     const info = await stat(file);
     console.log(`  ${path.relative(process.cwd(), file)}  ${info.size} 字节  ${size}×${size}`);
   }
-  console.log('  图标生成完毕（米白底 + 三条黛青竖条）');
+  console.log('  图标生成完毕（暖陶土橙底 + 三条白色竖条）');
 }
 
 main().catch((err) => {

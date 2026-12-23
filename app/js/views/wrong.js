@@ -24,10 +24,10 @@
 import { db } from '../db.js';
 import { questionPoints } from '../cart-rules.mjs';
 import { renderMarkdown } from '../md.js';
+import { downloadText } from '../download.js';
 
 const PAGE_SIZE = 20;
 const JUMP_KEY = 'overload.jumpTo';
-const DRILL_ID = 'drill-live';
 
 const TYPE_ORDER = ['single', 'multi', 'fill', 'judge', 'short', 'codefill', 'codewrite'];
 const TYPE_LABEL = {
@@ -392,6 +392,15 @@ export function wrongView(el) {
     headLine.append(node('span', 'wrong-times', `错 ${times} 次`));
     card.append(headLine);
 
+    /* 知识点标签 */
+    if (entry && Array.isArray(entry.question.tags) && entry.question.tags.length > 0) {
+      const tagRow = node('div', 'review-tags');
+      for (const t of entry.question.tags.filter(Boolean)) {
+        tagRow.append(node('span', 'review-tag', String(t)));
+      }
+      if (tagRow.childNodes.length) card.append(tagRow);
+    }
+
     /* 题干：16px 最多 3 行，点开收起 */
     const openStem = state.openStem.has(key);
     const stem = node('button', openStem ? 'wrong-stem is-open' : 'wrong-stem',
@@ -404,6 +413,41 @@ export function wrongView(el) {
       paintMain();
     });
     card.append(stem);
+
+    /* 选择题完整选项对照 */
+    if (entry && (entry.type === 'single' || entry.type === 'multi') && Array.isArray(entry.question.options) && entry.question.options.length > 0) {
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      const chosenSet = new Set(
+        Array.isArray(row.lastAnswer)
+          ? row.lastAnswer.map((x) => String(x).toUpperCase())
+          : (row.lastAnswer ? [String(row.lastAnswer).toUpperCase()] : [])
+      );
+      const rightSet = new Set(
+        Array.isArray(entry.question.answer)
+          ? entry.question.answer.map((x) => String(x).toUpperCase())
+          : (entry.question.answer ? [String(entry.question.answer).toUpperCase()] : [])
+      );
+      const optList = node('ul', 'review-options');
+      entry.question.options.forEach((rawOpt, idx) => {
+        const optKey = letters[idx] || String(idx + 1);
+        const text = typeof rawOpt === 'string' ? rawOpt : String(rawOpt && rawOpt.text != null ? rawOpt.text : '');
+        const isRight = rightSet.has(optKey);
+        const isChosen = chosenSet.has(optKey);
+        let cls = 'review-opt';
+        if (isRight) cls += ' is-right';
+        else if (isChosen) cls += ' is-wrong';
+        const li = node('li', cls);
+        li.append(node('span', 'review-opt-key', optKey));
+        const bodySpan = node('span', 'review-opt-text');
+        bodySpan.append(renderMarkdown(text, { inline: true }));
+        li.append(bodySpan);
+        if (isRight && isChosen) li.append(node('span', 'review-opt-badge is-right', '已选 · 正确'));
+        else if (isRight) li.append(node('span', 'review-opt-badge is-right', '正确答案'));
+        else if (isChosen) li.append(node('span', 'review-opt-badge is-wrong', '你的误选'));
+        optList.append(li);
+      });
+      card.append(optList);
+    }
 
     /* 你的答案 / 正确答案（主观题给参考答案） */
     if (entry) {
@@ -464,7 +508,14 @@ export function wrongView(el) {
       bar.append(yes, no);
       foot.append(bar);
     } else {
-      const remove = node('button', 'link', '从这本册子里删掉');
+      const mastered = node('button', 'btn btn--secondary btn--compact wrong-mastered-btn', '✓ 标为已掌握');
+      mastered.type = 'button';
+      mastered.title = '一键移出错题本';
+      mastered.addEventListener('click', () => {
+        deleteKeys([key]);
+      });
+
+      const remove = node('button', 'link', '删除');
       remove.type = 'button';
       remove.addEventListener('click', () => {
         state.confirm = { kind: 'one', key };
@@ -477,7 +528,7 @@ export function wrongView(el) {
       if (!entry) source.title = '原卷不在卡槽里';
       source.addEventListener('click', () => goSource(row, entry));
 
-      foot.append(remove, source);
+      foot.append(mastered, remove, source);
     }
 
     card.append(foot);
@@ -566,6 +617,37 @@ export function wrongView(el) {
     const note = node('p', 'wrong-note', '重练只包含错题，不计入成绩。');
 
     const manage = node('div', 'wrong-manage');
+
+    if (scope.length > 0) {
+      const exportButton = node('button', 'link', '导出当前范围为 Markdown');
+      exportButton.type = 'button';
+      exportButton.addEventListener('click', () => {
+        const lines = [`# 错题本 · ${scopeLabel()}`, ''];
+        for (const row of scope) {
+          const entry = entryOf(row);
+          lines.push(`## ${entry ? `${entry.cartTitle} · 第 ${entry.no} 题` : row.key}`, '');
+          if (!entry) {
+            lines.push('原卷不在卡槽，插回原卷后可查看题目。', '');
+            continue;
+          }
+          const question = entry.question;
+          lines.push(String(question.stem || ''), '');
+          for (const [index, option] of (question.options || []).entries()) {
+            lines.push(`- ${String.fromCharCode(65 + index)}. ${option}`);
+          }
+          if (question.code || question.given) {
+            lines.push('', ...String(question.code || question.given).split('\n').map((line) => '    ' + line));
+          }
+          lines.push('', `- 你的答案：${formatGiven(entry, row.lastAnswer) || '未作答'}`,
+            `- ${SUBJECTIVE.has(entry.type) ? '参考答案' : '正确答案'}：${formatExpected(entry) || '未提供'}`,
+            `- 知识点：${tagsOf(row).join('、') || '无'}`, `- 错误次数：${num(row.times)}`);
+          if (hasText(question.explain)) lines.push('', '**解析**', '', question.explain);
+          lines.push('');
+        }
+        downloadText('OVERLOAD-错题本.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+      });
+      manage.append(exportButton);
+    }
 
     if (state.filter && scope.length > 0) {
       const removeTag = node('button', 'link', `删掉「${state.filter}」下的 ${scope.length} 题`);
@@ -740,7 +822,7 @@ export function wrongView(el) {
       totalScore: Math.round(totalScore * 100) / 100,
       cart: {
         format: 'overload-cartridge/1',
-        id: DRILL_ID,
+        id: '',
         title: `错题重练 · ${count} 题`,
         subject: [...subjects].join('、') || '错题重练',
         duration: Math.max(10, count * 2),
@@ -763,8 +845,10 @@ export function wrongView(el) {
     paintSheet();
 
     const data = built.cart;
+    const drillId = `drill-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    data.id = drillId;
     const record = {
-      id: DRILL_ID,
+      id: drillId,
       meta: {
         title: data.title,
         subject: data.subject,
@@ -789,7 +873,7 @@ export function wrongView(el) {
 
     if (!state.alive) return;
     state.drilling = false;
-    location.hash = `#/exam/${DRILL_ID}?mode=practice`;
+    location.hash = `#/exam/${drillId}?mode=practice`;
   }
 
   /* ---- 状态栏 ---- */

@@ -4,6 +4,7 @@
     "title": "卷 A · 基础覆盖",
     "subject": "单片机原理及接口技术",
     "file": "mcu-a.cart.json",
+    "revision": "0ce4d0344f5a23f28bc1f410a2c789cffa659da306646895640224a8c7542f74",
     "questions": 49,
     "totalScore": 100
   },
@@ -12,6 +13,7 @@
     "title": "卷 A · 内置演示",
     "subject": "单片机原理及接口技术",
     "file": "demo-a.cart.json",
+    "revision": "852ef4c228615dc668e7142b648c994b7e31ba481360cc1287733ac536b8f9d8",
     "questions": 5,
     "totalScore": 15
   },
@@ -20,6 +22,7 @@
     "title": "判断题 · 30 题",
     "subject": "单片机原理及接口技术",
     "file": "mcu-j1.cart.json",
+    "revision": "517dee36fd4709df1cfb9ca9a849f6d176a094d8cb0422882a9628d77f709d49",
     "questions": 30,
     "totalScore": 30
   },
@@ -28,14 +31,70 @@
     "title": "填空题 · 24 空",
     "subject": "单片机原理及接口技术",
     "file": "mcu-f1.cart.json",
+    "revision": "da9040ef4c70848d63e3fbf62d538cbf77a5464052403b93f15b227439f34647",
     "questions": 18,
     "totalScore": 24
+  },
+  {
+    "id": "net-c1",
+    "title": "选择题 · 第1章 概述（58 题）",
+    "subject": "计算机网络",
+    "file": "net-c1.cart.json",
+    "revision": "69ce9e0c1eff6e00494d039d3909010c02438e9b473b097a16c7eaa979d146c7",
+    "questions": 58,
+    "totalScore": 58
+  },
+  {
+    "id": "net-c2",
+    "title": "选择题 · 第2章 物理层（15 题）",
+    "subject": "计算机网络",
+    "file": "net-c2.cart.json",
+    "revision": "abfa44a776f00d791ba149d90a51cd190f391eb2c1ab7040a8487e27d6fb83cd",
+    "questions": 15,
+    "totalScore": 15
+  },
+  {
+    "id": "net-c3",
+    "title": "选择题 · 第3章 数据链路层（57 题）",
+    "subject": "计算机网络",
+    "file": "net-c3.cart.json",
+    "revision": "9317090b63e1adf6c639bfd9a72e45b524cd523f048f158f60af4aec0b71c52f",
+    "questions": 57,
+    "totalScore": 57
+  },
+  {
+    "id": "net-c4",
+    "title": "选择题 · 第4章 网络层（124 题）",
+    "subject": "计算机网络",
+    "file": "net-c4.cart.json",
+    "revision": "a8968b53d80f962a453a485fac4a067d468583ff91cc6d3d1cac25ee4862b80d",
+    "questions": 124,
+    "totalScore": 124
+  },
+  {
+    "id": "net-c5",
+    "title": "选择题 · 第5章 运输层（54 题）",
+    "subject": "计算机网络",
+    "file": "net-c5.cart.json",
+    "revision": "6f5dfbc5e621ec8a536072de043480a71cfafcd1c037cb222fc5862c2c0de39c",
+    "questions": 54,
+    "totalScore": 54
+  },
+  {
+    "id": "net-c6",
+    "title": "选择题 · 第6章 应用层（26 题）",
+    "subject": "计算机网络",
+    "file": "net-c6.cart.json",
+    "revision": "15176b6e3fc1665e2d29d425c24e7301c43c114e66d76603150bce38149013b0",
+    "questions": 26,
+    "totalScore": 26
   },
   {
     "id": "mcu-s2",
     "title": "选择题 · 第二套 30 题（补强）",
     "subject": "单片机原理及接口技术",
     "file": "mcu-s2.cart.json",
+    "revision": "889463a051eb8441a2f3c1ebae9e2a75f0ad6eaa2e6fd71e69c930eab490d723",
     "questions": 30,
     "totalScore": 60
   },
@@ -44,6 +103,7 @@
     "title": "选择题 · 第三套 30 题",
     "subject": "单片机原理及接口技术",
     "file": "mcu-s3.cart.json",
+    "revision": "759af2f6e6e3578cecb6867b9e6ab92772a04c824fbe87286b6eb4aede765caf",
     "questions": 30,
     "totalScore": 60
   },
@@ -52,6 +112,7 @@
     "title": "选择题 · 第一套 90 题",
     "subject": "单片机原理及接口技术",
     "file": "mcu-s1.cart.json",
+    "revision": "66e67f8bf3081465bb5ddc915c4b412ca02c1f1aaedf0153455e8b7ac0d6ad28",
     "questions": 90,
     "totalScore": 90
   },
@@ -60,6 +121,7 @@
     "title": "综合题 · 五道范例",
     "subject": "单片机原理及接口技术",
     "file": "mcu-z1.cart.json",
+    "revision": "d057a72ee7fc84dcd16f3aaaa6c96f508bb799ddf5d375aa1757650700aebb88",
     "questions": 5,
     "totalScore": 100
   }

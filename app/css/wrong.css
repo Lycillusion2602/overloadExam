@@ -390,6 +390,28 @@ body.settings-mode .statusbar-drawer {
   margin-top: 16px;
 }
 
+.settings-backup-actions,
+.settings-backup-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.settings-backup-actions {
+  margin-top: 16px;
+}
+
+.settings-backup-feedback:not(:empty) {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-backup-feedback p {
+  flex-basis: 100%;
+}
+
 /* --------------------------------------------------------------------------
    手机：单栏、整页滚，重练面板落到 main 下面
    -------------------------------------------------------------------------- */

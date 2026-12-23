@@ -8,6 +8,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { execFile } from 'node:child_process';
 import { startServer } from './lib/serve-core.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -56,6 +57,16 @@ if (lan.length === 0) {
 console.log(`  提示    访问 / 会自动转到 /app/`);
 console.log('  Ctrl+C 退出');
 console.log('');
+
+if (process.argv.includes('--open')) {
+  const url = `http://localhost:${port}/app/`;
+  const command = process.platform === 'win32'
+    ? ['rundll32.exe', ['url.dll,FileProtocolHandler', url]]
+    : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+  execFile(command[0], command[1], (err) => {
+    if (err) console.warn(`[serve] 无法自动打开浏览器，请手动访问 ${url}`);
+  });
+}
 
 let closing = false;
 function shutdown(signal) {

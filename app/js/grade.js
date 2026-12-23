@@ -26,7 +26,7 @@ const OBJECTIVE_TYPES = new Set(['single', 'multi', 'judge', 'fill', 'codefill']
 const FULLWIDTH = /[\uFF01-\uFF5E]/g;
 
 /**
- * 归一化：全角转半角、去所有空白、转小写。
+ * 归一化：全角转半角、常见中英文标点统一、去所有空白、转小写。
  * 只用于比较，不用于显示。
  * @param {unknown} value
  * @returns {string}
@@ -36,6 +36,13 @@ export function normalizeAnswer(value) {
   return String(value)
     .replace(FULLWIDTH, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
     .replace(/\u3000/g, ' ')
+    .replace(/[～∼]/g, '~')
+    .replace(/[—–−‐]/g, '-')
+    .replace(/[，、]/g, ',')
+    .replace(/；/g, ';')
+    .replace(/：/g, ':')
+    .replace(/（/g, '(')
+    .replace(/）/g, ')')
     .replace(/\s+/g, '')
     .toLowerCase();
 }
@@ -129,7 +136,7 @@ function gradeCodeFill(question, answer) {
     const key = slot && slot.mark != null ? String(slot.mark) : '';
     const points = slot && Number.isFinite(Number(slot.points)) && Number(slot.points) > 0
       ? Number(slot.points)
-      : 0;
+      : 1;
     const accept = slot && Array.isArray(slot.accept) ? slot.accept : [];
     max += points;
     parts.push(part(key, hitAccept(given[key], accept), points, given[key], accept));
@@ -310,6 +317,7 @@ export function gradeAttempt(cart, attempt) {
         const tag = String(raw == null ? '' : raw);
         if (tag === '') continue;
         const cell = byTag[tag] || (byTag[tag] = { earned: 0, max: 0, count: 0, wrong: 0 });
+        if (state === 'pending') continue;
         cell.earned += earned;
         cell.max += max;
         cell.count += 1;

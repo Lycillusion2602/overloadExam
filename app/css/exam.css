@@ -305,7 +305,7 @@ body.exam-mode .statusbar-left {
 /* 练习模式判定（M2 遗留 3）：错选项整行 6% alert 底 + 左侧竖线转 alert；
    正确选项标 accent（答对时同理）。6% 是 --alert 的透明度变体，不引入新色相。 */
 .opt.is-wrong {
-  background: rgba(140, 58, 40, .06);
+  background: var(--alert-soft);
 }
 
 .opt.is-wrong::before {
@@ -360,7 +360,7 @@ body.exam-mode .statusbar-left {
   width: 96px;
   height: 44px;
   padding: 0;
-  border: 1px solid rgba(42,35,28,.22);
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
   border-radius: 4px;
   background: transparent;
   color: var(--ink);
@@ -720,9 +720,34 @@ body.exam-mode .statusbar-left {
   font-size: 13px;
   line-height: 1.4;
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+button.sec-row {
+  width: 100%;
+  min-height: 56px;
+  height: auto;
+  padding: 8px 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+}
+
+button.sec-row.is-current {
+  border-left-color: var(--accent);
+  background: var(--warm);
+}
+
+button.sec-row:hover {
+  background: var(--surface);
+}
+
+.q-stem p,
+.q-stem li {
+  overflow-wrap: anywhere;
 }
 
 .sec-count {
@@ -1370,5 +1395,12 @@ body.result-mode .sheet > :not(.result-sheet) {
 
   .res-card {
     padding: 12px 16px;
+  }
+}
+
+@media (max-width: 899px) {
+  .q-nav .btn,
+  .judge-btn {
+    min-height: 44px;
   }
 }

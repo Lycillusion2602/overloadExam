@@ -10,7 +10,7 @@
 // install 时 skipWaiting；activate 清旧 cache + clients.claim。
 // ============================================================================
 
-const CACHE = 'overload-v2';
+const CACHE = 'overload-v16';
 
 // 相对 SW 自身位置（/app/sw.js）解析，作用域就是 /app/
 const PRECACHE = [
@@ -18,14 +18,25 @@ const PRECACHE = [
   './css/app.css',
   './css/exam.css',
   './css/wrong.css',
+  './css/experience.css',
   './js/main.js',
+  './js/shortcuts.js',
+  './js/folders.js',
+  './js/random-mix.js',
+  './js/shuffle.js',
+  './js/cart-spec.js',
+  './js/dialog.js',
   './js/db.js',
+  './js/attempt-store.js',
+  './js/download.js',
+  './js/backup.js',
   './js/cart.js',
   './js/cart-rules.mjs',
   './js/grade.js',
   './js/md.js',
   './js/views/shelf.js',
   './js/views/exam.js',
+  './js/views/study.js',
   './js/views/result.js',
   './js/views/wrong.js',
   './js/views/settings.js',
@@ -51,7 +62,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith('overload-') && key !== CACHE).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );

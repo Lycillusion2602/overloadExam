@@ -1,25 +1,24 @@
-/* ==========================================================================
-   OVERLOAD / 过载 —— 米白工作台（v4.1 去黄）
-   视觉依据：docs/design/ui-direction.md §9（v4.1 修订），数值照抄。
-   三层明度：main --bg（纸）／ rail·sheet·statusbar --surface-2（台面）／ 面板 --surface（比纸亮半档）。
-   --warm 只做暖色块：选中行底、步号底，占比 <8%，不再当满屏底色。
-   边界只有 1px var(--line)，全页零阴影、零 filter、零渐变。
-   ========================================================================== */
-
+/* OVERLOAD 共享色彩与排版 */
 :root {
-  /* 色板 v4.1：bg / surface / surface-2 / warm / ink / ink-2 / line / accent / alert */
-  --bg: #FBF6EE;        /* 纸：满屏底色，只给 main 与顶栏 */
-  --surface: #FEFBF6;   /* 面板：三步、详情卡、答题格 */
-  --surface-2: #F4EADA; /* 台面：rail / sheet / statusbar */
-  --warm: #F7E1CB;      /* 奶油块：选中行底、步号底。占比 <8% */
-  --ink: #2A231C;
-  --ink-2: #73665A;
-  --line: rgba(42,35,28,.12);
-  --accent: #2E5F66;
-  --alert: #8C3A28;
-
-  /* 圆角：一套 sharp 族，只写 2 / 4 / 6 三个值（不用变量，好让机械核对直接读到数字） */
-
+  color-scheme: light;
+  --bg: #F2F5FA;
+  --surface: #FFFFFF;
+  --ink: #16213B;
+  --ink-2: #50617A;
+  --accent: #284BE0;
+  --alert: #B83232;
+  --surface-2: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  --line: color-mix(in srgb, var(--ink) 15%, var(--surface));
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --accent-dark: color-mix(in srgb, var(--accent) 75%, var(--ink));
+  --warm: var(--accent-soft);
+  --nav-bg: var(--ink);
+  --nav-surface: color-mix(in srgb, var(--ink) 88%, white);
+  --nav-muted: color-mix(in srgb, var(--ink) 28%, white);
+  --nav-selected: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  --alert-soft: color-mix(in srgb, var(--alert) 8%, var(--surface));
+  --radius: 12px;
+  --shadow: 0 2px 8px color-mix(in srgb, var(--ink) 6%, transparent);
   --font-sans: system-ui, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
 }
@@ -454,13 +453,13 @@ body {
 
 /* hover 用固定色值，不压暗（暖底上 brightness 会发浑） */
 .btn--primary:not(:disabled):hover {
-  background: #27545B;
-  border-color: #27545B;
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
 }
 
 .btn--secondary {
   background: transparent;
-  border-color: rgba(42,35,28,.22);
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
   color: var(--ink);
 }
 
@@ -1032,4 +1031,167 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* 卡槽：当前卡带、作答方式和卷面结构 */
+.shelf-mode .cart-head {
+  padding: 24px 0 8px;
+  border-top: 2px solid var(--accent);
+}
+
+.cart-kicker {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+
+.shelf-mode .cart-title {
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+.shelf-mode .cart-note {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.shelf-mode .readings {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.shelf-actions {
+  margin-top: 32px;
+}
+
+.shelf-section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.shelf-action-hint,
+.shelf-overview-note {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.shelf-actions .actions {
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rail-search {
+  width: calc(100% - 24px);
+  min-width: 0;
+  margin: 12px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.rail-search:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.rail-no-match {
+  margin: 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.shelf-mode .sheet > :not(.shelf-overview) {
+  display: none;
+}
+
+.shelf-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.shelf-overview .sheet-title {
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.shelf-section-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.shelf-section-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.shelf-section-count {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+@media (max-width: 899px) {
+  .shelf-mode .rail:not(.is-empty) {
+    height: 120px;
+  }
+
+  .shelf-mode .rail-search {
+    flex: 0 0 auto;
+    margin: 8px 16px 0;
+    width: calc(100% - 32px);
+  }
+
+  .shelf-mode .rail-list {
+    padding-top: 4px;
+  }
+
+  .shelf-mode .readings {
+    padding: 16px;
+  }
+
+  .shelf-mode .reading {
+    padding-left: 8px;
+  }
+
+  .shelf-mode .reading:first-child {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar { gap: 8px; padding: 0 8px; }
+  .brand { gap: 8px; }
+  .brand-name { font-size: 13px; }
+  .nav { gap: 8px; }
+  .topbar-side { gap: 4px; }
+  .topbar-side .led { display: none; }
+  .topbar-side .btn--compact { padding: 0 8px; }
 }

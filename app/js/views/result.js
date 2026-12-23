@@ -20,12 +20,13 @@
 // ============================================================================
 
 import { db } from '../db.js';
+import { writeSelf } from '../attempt-store.js';
 import { gradeAttempt, questionMax, weakestTags } from '../grade.js';
 import { renderMarkdown } from '../md.js';
+import { isShuffleOptionsEnabled, remapAnswerToOriginal, shuffleCartOptions } from '../shuffle.js';
 
 const SUBJECTIVE = new Set(['short', 'codewrite']);
 const LOW_RATE = 0.6;
-const SELF_DEBOUNCE = 300;
 const EPS = 1e-9;
 const SYNC_PREFIX = 'wrongsync::';
 
@@ -135,6 +136,14 @@ function buildAnswerBody(entry, value) {
       .join('　'));
   }
 
+  if (entry.type === 'judge') {
+    return node('p', 'res-answer-text', value ? '正确' : '错误');
+  }
+
+  if (entry.type === 'multi' && Array.isArray(value)) {
+    return node('p', 'res-answer-text', value.map((x) => String(x).toUpperCase()).join('、'));
+  }
+
   if (isCode) {
     const pre = node('pre', 'q-code');
     const code = document.createElement('code');
@@ -192,6 +201,7 @@ export function resultView(el, params) {
     expanded: new Set(),
     saveTimer: 0,
     chain: Promise.resolve(),
+    lastSelf: null,
     syncing: Promise.resolve(),
   };
 
@@ -244,20 +254,22 @@ export function resultView(el, params) {
     }
 
     state.chain = state.chain
-      .then(() => db.put('attempts', copy))
+      .then(() => writeSelf(copy.id, copy.self, state.lastSelf))
+      .then(() => {
+        state.lastSelf = copy.self;
+        return true;
+      })
       .catch((err) => {
         console.error('[result] 自评保存失败', err);
+        if (shell.status) shell.status.textContent = '自评保存失败，请检查本机存储';
+        return false;
       });
 
     return state.chain;
   }
 
   function markDirty() {
-    window.clearTimeout(state.saveTimer);
-    state.saveTimer = window.setTimeout(() => {
-      state.saveTimer = 0;
-      save().then(() => syncWrong());
-    }, SELF_DEBOUNCE);
+    save().then((saved) => { if (saved) syncWrong(); });
   }
 
   function flushSave() {
@@ -287,7 +299,8 @@ export function resultView(el, params) {
         let answer;
         try {
           const raw = state.attempt.answers[item.qid];
-          answer = raw == null ? null : JSON.parse(JSON.stringify(raw));
+          const cloned = raw == null ? null : JSON.parse(JSON.stringify(raw));
+          answer = remapAnswerToOriginal(entry.question, cloned);
         } catch {
           answer = null;
         }
@@ -304,44 +317,38 @@ export function resultView(el, params) {
       if (state.attempt.isDrill || String(state.attempt.cartId || '').startsWith('drill-')) return;
       const attempt = state.attempt;
       const markerKey = `${SYNC_PREFIX}${attempt.id}`;
-      let marker = null;
-      try {
-        marker = await db.get('settings', markerKey);
-      } catch (err) {
-        console.warn('[result] 读错题同步标记失败', err);
-      }
-
-      const synced = new Set(Array.isArray(marker && marker.qids) ? marker.qids : []);
-      const fresh = wrongTargets().filter((item) => !synced.has(item.qid));
-      if (fresh.length === 0) return;
-
+      const targets = wrongTargets();
+      if (!targets.length) return;
       const cartId = String(attempt.cartId || '');
       const lastAt = Number(attempt.submittedAt) || Date.now();
 
       try {
         await db.tx(['wrong', 'settings'], 'readwrite', ({ store }) => {
           const wrongStore = store('wrong');
-          for (const item of fresh) {
-            const key = `${cartId}::${item.qid}`;
-            const request = wrongStore.get(key);
-            request.onsuccess = () => {
-              const prev = request.result;
-              wrongStore.put({
-                key,
-                cartId,
-                qid: item.qid,
-                tags: item.tags,
-                times: (Number(prev && prev.times) || 0) + 1,
-                lastAt,
-                lastAnswer: item.answer,
-              });
-            };
-          }
-          store('settings').put({
-            key: markerKey,
-            qids: [...synced, ...fresh.map((item) => item.qid)],
-            at: Date.now(),
-          });
+          const settings = store('settings');
+          const marker = settings.get(markerKey);
+          marker.onsuccess = () => {
+            const synced = new Set(Array.isArray(marker.result?.qids) ? marker.result.qids : []);
+            const fresh = targets.filter((item) => !synced.has(item.qid));
+            if (!fresh.length) return;
+            for (const item of fresh) {
+              const key = `${cartId}::${item.qid}`;
+              const request = wrongStore.get(key);
+              request.onsuccess = () => {
+                const prev = request.result;
+                wrongStore.put({
+                  key,
+                  cartId,
+                  qid: item.qid,
+                  tags: item.tags,
+                  times: (Number(prev && prev.times) || 0) + 1,
+                  lastAt,
+                  lastAnswer: item.answer,
+                });
+              };
+            }
+            settings.put({ key: markerKey, qids: [...synced, ...fresh.map((item) => item.qid)], at: Date.now() });
+          };
         });
       } catch (err) {
         console.warn('[result] 错题入库失败', err);
@@ -514,9 +521,11 @@ export function resultView(el, params) {
       if (!entry || !item) continue;
 
       const li = node('li', 'res-wrong');
+      const isExpanded = state.expanded.has(qid);
       const row = node('button', 'res-wrong-row');
       row.type = 'button';
-      row.setAttribute('aria-expanded', String(state.expanded.has(qid)));
+      row.setAttribute('aria-expanded', String(isExpanded));
+      row.append(node('span', 'res-wrong-caret', isExpanded ? '▾' : '▸'));
       row.append(node('span', 'res-wrong-no', String(entry.index + 1)));
       row.append(node('span', 'res-wrong-stem', stemLine(entry.question)));
       row.append(node('span', 'res-wrong-score',
@@ -541,20 +550,115 @@ export function resultView(el, params) {
     slot.replaceChildren(block);
   }
 
+  function formatExpectedSummary(entry) {
+    const q = entry.question || {};
+    if (entry.type === 'single') return q.answer ? String(q.answer).toUpperCase() : '—';
+    if (entry.type === 'multi') {
+      return Array.isArray(q.answer) ? q.answer.map((x) => String(x).toUpperCase()).join('、') : String(q.answer || '—');
+    }
+    if (entry.type === 'judge') return typeof q.answer === 'boolean' ? (q.answer ? '正确' : '错误') : '—';
+    if (entry.type === 'fill') {
+      const blanks = Array.isArray(q.blanks) ? q.blanks : [];
+      if (!blanks.length) return '—';
+      return blanks.map((b, i) => {
+        const val = Array.isArray(b && b.accept) ? b.accept[0] : (typeof b === 'string' ? b : '');
+        return `${i + 1}. ${val || '—'}`;
+      }).join('　');
+    }
+    if (entry.type === 'codefill') {
+      const slots = Array.isArray(q.slots) ? q.slots : [];
+      if (!slots.length) return '—';
+      return slots.map((slot) => {
+        const val = Array.isArray(slot && slot.accept) ? slot.accept[0] : '';
+        return `${slot.mark || ''} ${val || '—'}`.trim();
+      }).join('　');
+    }
+    return typeof q.answer === 'string' && q.answer.trim() ? q.answer.trim() : '—';
+  }
+
   function buildWrongDetail(entry) {
     const question = entry.question;
     const detail = node('div', 'res-wrong-detail');
+    const givenRaw = state.attempt.answers[entry.qid];
 
-    detail.append(node('p', 'res-label', '你的作答'));
-    detail.append(buildAnswerBody(entry, state.attempt.answers[entry.qid]));
+    // 1. 知识点标签
+    const tags = Array.isArray(question.tags) ? question.tags.filter(Boolean) : [];
+    if (tags.length > 0) {
+      const tagRow = node('div', 'review-tags');
+      for (const t of tags) tagRow.append(node('span', 'review-tag', String(t)));
+      detail.append(tagRow);
+    }
 
+    // 2. 完整题干
+    detail.append(node('p', 'res-label', '完整题干'));
+    const stemBox = node('div', 'q-stem review-stem');
+    stemBox.append(renderMarkdown(question.stem || ''));
+    detail.append(stemBox);
+
+    // 3. 选择题完整选项对照（标出你的错选与正确答案）
+    const options = Array.isArray(question.options) ? question.options : [];
+    if ((entry.type === 'single' || entry.type === 'multi') && options.length > 0) {
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      const chosenSet = new Set(
+        Array.isArray(givenRaw)
+          ? givenRaw.map((x) => String(x).toUpperCase())
+          : (givenRaw ? [String(givenRaw).toUpperCase()] : [])
+      );
+      const rightSet = new Set(
+        Array.isArray(question.answer)
+          ? question.answer.map((x) => String(x).toUpperCase())
+          : (question.answer ? [String(question.answer).toUpperCase()] : [])
+      );
+
+      detail.append(node('p', 'res-label', '选项对照'));
+      const optList = node('ul', 'review-options');
+      options.forEach((rawOpt, idx) => {
+        const key = letters[idx] || String(idx + 1);
+        const text = typeof rawOpt === 'string' ? rawOpt : String(rawOpt && rawOpt.text != null ? rawOpt.text : '');
+        const isRight = rightSet.has(key);
+        const isChosen = chosenSet.has(key);
+        let cls = 'review-opt';
+        if (isRight) cls += ' is-right';
+        else if (isChosen) cls += ' is-wrong';
+
+        const li = node('li', cls);
+        li.append(node('span', 'review-opt-key', key));
+        const bodySpan = node('span', 'review-opt-text');
+        bodySpan.append(renderMarkdown(text, { inline: true }));
+        li.append(bodySpan);
+        if (isRight && isChosen) li.append(node('span', 'review-opt-badge is-right', '已选 · 正确'));
+        else if (isRight) li.append(node('span', 'review-opt-badge is-right', '正确答案'));
+        else if (isChosen) li.append(node('span', 'review-opt-badge is-wrong', '你的选择'));
+        optList.append(li);
+      });
+      detail.append(optList);
+    }
+
+    // 4. 你的作答 vs 正确答案
+    const compare = node('div', 'review-compare');
+    const colGiven = node('div', 'review-col is-given');
+    colGiven.append(node('p', 'res-label', '你的作答'));
+    colGiven.append(buildAnswerBody(entry, givenRaw));
+
+    const colRight = node('div', 'review-col is-expected');
+    colRight.append(node('p', 'res-label', entry.type === 'short' || entry.type === 'codewrite' ? '参考答案' : '正确答案'));
+    const expEl = node('div', 'res-answer-text');
+    expEl.append(renderMarkdown(formatExpectedSummary(entry), { inline: entry.type !== 'short' && entry.type !== 'codewrite' }));
+    colRight.append(expEl);
+
+    compare.append(colGiven, colRight);
+    detail.append(compare);
+
+    // 5. 完整解析
     const explain = typeof question.explain === 'string' ? question.explain.trim() : '';
     const answer = typeof question.answer === 'string' ? question.answer.trim() : '';
+    const explainBox = node('div', 'review-explain');
+    explainBox.append(node('p', 'res-label', explain ? '考点解析' : '参考答案'));
     const body = node('div', 'q-ref-body');
     body.append(renderMarkdown(explain || answer || '（卡带没给解析）'));
+    explainBox.append(body);
+    detail.append(explainBox);
 
-    detail.append(node('p', 'res-label', explain ? '解析' : '参考答案'));
-    detail.append(body);
     return detail;
   }
 
@@ -583,8 +687,8 @@ export function resultView(el, params) {
     card.append(node('p', 'res-label', '你的作答'));
     card.append(buildAnswerBody(entry, state.attempt.answers[entry.qid]));
 
-    // 参考答案：默认折叠
-    const refFold = buildFold('参考答案', false);
+    // 参考答案：自评时默认展开，省去逐题点开
+    const refFold = buildFold('参考答案', true);
     const refBody = node('div', 'q-ref-body');
     refBody.append(renderMarkdown(question.answer || '（卡带没给参考答案）'));
     refFold.append(refBody);
@@ -620,6 +724,25 @@ export function resultView(el, params) {
     });
 
     card.append(list);
+    const selfActions = node('div', 'res-self-actions');
+    const full = node('button', 'link', '全选满分');
+    full.type = 'button';
+    full.addEventListener('click', () => {
+      state.attempt.self[entry.qid] = rubric.map(() => true);
+      for (const box of list.querySelectorAll('input')) box.checked = true;
+      markDirty();
+      paintScores();
+    });
+    const zero = node('button', 'link', '本题评为 0 分');
+    zero.type = 'button';
+    zero.addEventListener('click', () => {
+      state.attempt.self[entry.qid] = rubric.map(() => false);
+      for (const box of list.querySelectorAll('input')) box.checked = false;
+      markDirty();
+      paintScores();
+    });
+    selfActions.append(full, zero);
+    card.append(selfActions);
     card.append(buildCardFoot(entry));
     return card;
   }
@@ -653,7 +776,8 @@ export function resultView(el, params) {
     const attempt = state.attempt;
     const started = Number(attempt.startedAt);
     const ended = Number(attempt.submittedAt);
-    const elapsed = Number.isFinite(started) && Number.isFinite(ended) ? ended - started : null;
+    const elapsed = Number.isFinite(started) && Number.isFinite(ended)
+      ? Math.max(0, ended - started - (Number(attempt.pausedMs) || 0)) : null;
 
     const info = node('div', 'res-info');
     const addRow = (label, value) => {
@@ -748,7 +872,8 @@ export function resultView(el, params) {
 
     if (shell.status && state.attempt) {
       const seconds = state.attempt.submittedAt && state.attempt.startedAt
-        ? Number(state.attempt.submittedAt) - Number(state.attempt.startedAt)
+        ? Math.max(0, Number(state.attempt.submittedAt) - Number(state.attempt.startedAt)
+          - (Number(state.attempt.pausedMs) || 0))
         : null;
       shell.status.textContent = `已交卷 · ${state.grade.wrong.length} 题错 · 用时 ${seconds == null ? '—' : formatClock(seconds)}`;
     }
@@ -775,6 +900,10 @@ export function resultView(el, params) {
 
     const again = node('button', 'btn btn--primary', '再做一遍');
     again.type = 'button';
+    if (!record) {
+      again.disabled = true;
+      again.title = '请先把原卡带插回卡槽';
+    }
     again.addEventListener('click', async () => {
       again.disabled = true;
       const startedAt = Date.now();
@@ -797,6 +926,9 @@ export function resultView(el, params) {
         answers: {},
         flags: [],
         self: {},
+        ...(isShuffleOptionsEnabled() && record && record.data
+          ? { cartSnapshot: shuffleCartOptions(record.data) }
+          : {}),
       };
 
       try {
@@ -812,10 +944,9 @@ export function resultView(el, params) {
         : `#/exam/${fresh.cartId}`;
     });
 
-    const drill = node('button', 'link', '错题重练');
+    const drill = node('button', 'link', '打开错题本');
     drill.type = 'button';
-    drill.disabled = true;
-    drill.title = '待 M4 接通';
+    drill.addEventListener('click', () => { location.hash = '#/wrong'; });
 
     actions.append(back, again, drill);
     return actions;
@@ -841,9 +972,15 @@ export function resultView(el, params) {
       return;
     }
 
+    if (attempt.status !== 'submitted') {
+      el.replaceChildren(head, node('p', 'pending-text', '这份作答还没有交卷，请从卡槽继续。'));
+      return;
+    }
+
     state.attempt = attempt;
     if (!state.attempt.answers || typeof state.attempt.answers !== 'object') state.attempt.answers = {};
     if (!state.attempt.self || typeof state.attempt.self !== 'object') state.attempt.self = {};
+    state.lastSelf = JSON.parse(JSON.stringify(state.attempt.self));
 
     let record = null;
     try {
@@ -853,7 +990,7 @@ export function resultView(el, params) {
     }
     if (!state.alive) return;
 
-    if (!record || !record.data) {
+    if ((!record || !record.data) && !attempt.cartSnapshot) {
       const fail = node('section', 'fail');
       fail.append(node('p', 'fail-label', '卡带不在卡槽里，判不了分'));
       fail.append(node('p', 'pending-text', `cartId：${attempt.cartId}（重新插卡后成绩会回来）`));
@@ -861,7 +998,7 @@ export function resultView(el, params) {
       return;
     }
 
-    state.cart = record.data;
+    state.cart = attempt.cartSnapshot || record.data;
     buildIndex(state.cart);
 
     const title = typeof state.cart.title === 'string' && state.cart.title.trim() !== ''

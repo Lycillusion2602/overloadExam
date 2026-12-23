@@ -23,6 +23,20 @@ import {
 const STORE = 'cartridges';
 const INDEX_URL = new URL('../../cartridges/index.json', import.meta.url);
 const CART_DIR_URL = new URL('../../cartridges/', import.meta.url);
+const HIDDEN_PREFIX = 'hiddenBuiltin::';
+
+// 卡带被替换或移除前，给已有作答保留原卷，避免历史成绩随新题目变化。
+function archiveAttempts(store, current) {
+  if (!current?.data) return;
+  const attempts = store('attempts');
+  const request = attempts.index('cartId').openCursor(IDBKeyRange.only(current.id));
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (!cursor) return;
+    if (!cursor.value.cartSnapshot) cursor.update({ ...cursor.value, cartSnapshot: current.data });
+    cursor.continue();
+  };
+}
 
 /** 导入失败一律抛这个：带上逐条错误，界面直接展开成面板 */
 export class CartInstallError extends Error {
@@ -50,7 +64,7 @@ export function isCartTooLarge(bytes) {
  * @param {string} source 来源标记，如 'file:sample.cart.json'
  * @returns {Promise<object>} 归一化后的 cart
  */
-export async function installCart(raw, source = 'file') {
+export async function installCart(raw, source = 'file', revision = null) {
   const checked = checkCart(raw);
   if (!checked.ok) {
     throw new CartInstallError('卡带校验未通过', checked.errors, 'invalid');
@@ -70,11 +84,51 @@ export async function installCart(raw, source = 'file') {
     },
     data: cart,
     source: String(source || 'file'),
+    ...(revision ? { revision } : {}),
     installedAt: new Date().toISOString(),
   };
 
-  await db.put(STORE, record);
+  if (String(source).startsWith('builtin:')) {
+    // 删除内置卡带与自动装载可能同时发生；在同一事务里检查是否已隐藏。
+    const outcome = { installed: false };
+    await db.tx([STORE, 'settings', 'attempts'], 'readwrite', ({ store }) => {
+      const settings = store('settings').get(HIDDEN_PREFIX + cart.id);
+      settings.onsuccess = () => {
+        if (settings.result) return;
+        const request = store(STORE).get(cart.id);
+        request.onsuccess = () => {
+          const current = request.result;
+          if (current && !String(current.source || '').startsWith('builtin:')) return;
+          if (current && revision && current.revision === revision) return;
+          archiveAttempts(store, current);
+          store(STORE).put(record);
+          outcome.installed = true;
+        };
+      };
+    });
+    return outcome.installed ? cart : null;
+  }
+  await db.tx([STORE, 'settings', 'attempts'], 'readwrite', ({ store }) => {
+    const request = store(STORE).get(cart.id);
+    request.onsuccess = () => {
+      archiveAttempts(store, request.result);
+      store(STORE).put(record);
+      store('settings').delete(HIDDEN_PREFIX + cart.id);
+    };
+  });
   return cart;
+}
+
+/** 从本机卡槽移除；内置卡带不会在下次打开时自动插回。历史记录保留。 */
+export async function removeCart(id) {
+  await db.tx([STORE, 'settings', 'attempts'], 'readwrite', ({ store }) => {
+    const request = store(STORE).get(id);
+    request.onsuccess = () => {
+      archiveAttempts(store, request.result);
+      store(STORE).delete(id);
+      store('settings').put({ key: HIDDEN_PREFIX + id, at: Date.now() });
+    };
+  });
 }
 
 /**
@@ -100,21 +154,27 @@ export async function loadBuiltin() {
 
     let existing;
     try {
-      existing = await db.get(STORE, entry.id);
+      const [record, hidden] = await Promise.all([
+        db.get(STORE, entry.id),
+        db.get('settings', HIDDEN_PREFIX + entry.id),
+      ]);
+      if (hidden) continue;
+      existing = record;
     } catch (err) {
       console.warn('[cart] 读卡槽失败，跳过内置卡带', entry.id, err);
       continue;
     }
     // 用户自己插进来的卡（source = 'file'）不动，避免覆盖掉他改过的版本；
-    // 内置卡带每次跟随应用包更新，否则打包换了卡带也永远读不到新的。
+    // 版本未变化时不再重复下载、校验和写入。
     if (existing && !String(existing.source || '').startsWith('builtin:')) continue;
+    if (existing && (!entry.revision || existing.revision === entry.revision)) continue;
 
     try {
       const response = await fetch(new URL(entry.file, CART_DIR_URL), { cache: 'no-store' });
       if (!response.ok) continue;
       const raw = await response.json();
-      await installCart(raw, `builtin:${entry.file}`);
-      installed.push(entry.id);
+      const result = await installCart(raw, `builtin:${entry.file}`, entry.revision || null);
+      if (result) installed.push(entry.id);
     } catch (err) {
       // 内置卡带坏了不该挡住开机，记一条警告继续下一张
       console.warn('[cart] 内置卡带装载失败', entry.file, err);
