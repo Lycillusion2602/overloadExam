@@ -1556,7 +1556,7 @@ export function examView(el, params) {
         return;
       }
       freshCart = record.data;
-      if (oldId) await db.delete('attempts', oldId);
+      if (oldId) await db.del('attempts', oldId);
     } catch (err) {
       console.error('[exam] 重做清理旧作答失败', err);
       toast('重做失败，请检查本机存储');

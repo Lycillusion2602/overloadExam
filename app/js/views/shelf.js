@@ -1178,7 +1178,7 @@ export function shelfView(el) {
       .filter((item) => item.mode === mode && (item.status === 'active' || item.status === 'paused'));
     try {
       for (const item of stale) {
-        if (item.id) await db.delete('attempts', item.id);
+        if (item.id) await db.del('attempts', item.id);
       }
     } catch (err) {
       console.error('[shelf] 清理未完成作答失败', err);
