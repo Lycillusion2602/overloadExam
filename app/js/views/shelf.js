@@ -797,12 +797,21 @@ export function shelfView(el) {
     let perCart = 5;
     let selectedMode = 'practice';
     let checkedIds = new Set((groups.get(selectedSubject) || []).map((c) => c.record.id));
+    let countsById = new Map();
+
+    function seedCountsForSubject(batchCount) {
+      countsById = new Map();
+      for (const item of groups.get(selectedSubject) || []) {
+        countsById.set(item.record.id, Math.min(batchCount, item.total));
+      }
+    }
+    seedCountsForSubject(perCart);
 
     const dialog = document.createElement('dialog');
     dialog.className = 'action-dialog mix-dialog';
 
     const title = node('h2', null, '同科目随机抽题');
-    const desc = node('p', null, '从同一科目的每张卡带中各随机抽取指定数量的题目，组合成一套综合随机卷。');
+    const desc = node('p', null, '可先一键批量设置，再在下方为每张卡带单独微调抽取题数，组合成一套综合随机卷。');
 
     const form = node('div', 'mix-form');
 
@@ -820,9 +829,9 @@ export function shelfView(el) {
     subjSelect.value = selectedSubject;
     subjRow.append(subjSelect);
 
-    // 2. 每张卡带抽题数
+    // 2. 批量快速设置每张卡带抽题数
     const countRow = node('div', 'mix-field');
-    countRow.append(node('label', 'mix-label', '每张卡带随机抽取题数'));
+    countRow.append(node('label', 'mix-label', '批量统一设置（下方可逐张单独改）'));
     const countWrap = node('div', 'mix-count-row');
     const presets = [3, 5, 10, 15];
     const presetBtns = [];
@@ -832,7 +841,13 @@ export function shelfView(el) {
     customInput.max = '200';
     customInput.value = String(perCart);
     customInput.className = 'mix-num-input';
-    customInput.setAttribute('aria-label', '自定义每张卡带抽取题数');
+    customInput.setAttribute('aria-label', '批量设置每张卡带抽取题数');
+
+    function applyBatchCount(n) {
+      perCart = Math.max(1, Math.min(200, Math.floor(Number(n) || 1)));
+      seedCountsForSubject(perCart);
+      syncCountUI();
+    }
 
     function syncCountUI() {
       customInput.value = String(perCart);
@@ -843,19 +858,18 @@ export function shelfView(el) {
     }
 
     for (const n of presets) {
-      const b = node('button', 'sheet-filter', `${n} 题`);
+      const b = node('button', 'sheet-filter', `全部 ${n} 题`);
       b.type = 'button';
       b.dataset.n = String(n);
-      b.addEventListener('click', () => {
-        perCart = n;
-        syncCountUI();
-      });
+      b.addEventListener('click', () => applyBatchCount(n));
       presetBtns.push(b);
       countWrap.append(b);
     }
     customInput.addEventListener('input', () => {
-      const v = Math.max(1, Math.min(200, Math.floor(Number(customInput.value) || 1)));
-      perCart = v;
+      const raw = Math.floor(Number(customInput.value));
+      if (!Number.isFinite(raw) || raw < 1) return;
+      perCart = Math.min(200, raw);
+      seedCountsForSubject(perCart);
       for (const b of presetBtns) {
         b.setAttribute('aria-pressed', String(Number(b.dataset.n) === perCart));
       }
@@ -864,10 +878,10 @@ export function shelfView(el) {
     countWrap.append(customInput);
     countRow.append(countWrap);
 
-    // 3. 勾选参与抽题的卡带
+    // 3. 勾选参与抽题的卡带（每张可单独设定抽题数）
     const listField = node('div', 'mix-field');
     const listHead = node('div', 'mix-list-head');
-    listHead.append(node('span', 'mix-label', '参与抽题的卡带'));
+    listHead.append(node('span', 'mix-label', '参与抽题的卡带与题数'));
     const toggleAllBtn = node('button', 'link', '全选 / 反选');
     toggleAllBtn.type = 'button';
     listHead.append(toggleAllBtn);
@@ -901,45 +915,97 @@ export function shelfView(el) {
     startBtn.type = 'button';
     actions.append(cancelBtn, startBtn);
 
+    function updateSummary() {
+      const items = groups.get(selectedSubject) || [];
+      let totalPicked = 0;
+      let pickedCarts = 0;
+      for (const item of items) {
+        if (!checkedIds.has(item.record.id)) continue;
+        const c = Math.max(0, Math.min(item.total, Math.floor(Number(countsById.get(item.record.id)) || 0)));
+        if (c > 0) {
+          totalPicked += c;
+          pickedCarts += 1;
+        }
+      }
+      summaryText.textContent = pickedCarts > 0
+        ? `将从 ${pickedCarts} 张卡带中共随机抽取 ${totalPicked} 题`
+        : '请至少勾选 1 张卡带且抽取题数大于 0';
+      startBtn.disabled = totalPicked === 0;
+    }
+
     function paintCartList() {
       const items = groups.get(selectedSubject) || [];
       cartChecks.replaceChildren();
-      let totalPicked = 0;
-      let pickedCarts = 0;
 
       for (const item of items) {
-        const checked = checkedIds.has(item.record.id);
-        const willPick = checked ? Math.min(perCart, item.total) : 0;
-        if (checked) {
-          totalPicked += willPick;
-          pickedCarts += 1;
-        }
-        const row = node('label', checked ? 'mix-cart-item is-checked' : 'mix-cart-item');
+        const id = item.record.id;
+        const checked = checkedIds.has(id);
+        const currentCount = countsById.has(id)
+          ? Math.max(1, Math.min(item.total, countsById.get(id)))
+          : Math.min(perCart, item.total);
+        countsById.set(id, currentCount);
+
+        const row = node('div', checked ? 'mix-cart-item is-checked' : 'mix-cart-item');
+        const left = node('label', 'mix-cart-left');
         const box = document.createElement('input');
         box.type = 'checkbox';
         box.checked = checked;
+        left.append(box, node('span', 'mix-cart-name', item.title));
+
+        const countBox = node('div', 'mix-cart-count-box');
+        const numInput = document.createElement('input');
+        numInput.type = 'number';
+        numInput.className = 'mix-cart-input';
+        numInput.min = '1';
+        numInput.max = String(item.total);
+        numInput.value = String(currentCount);
+        numInput.disabled = !checked;
+        numInput.setAttribute('aria-label', `${item.title} 抽取题数`);
+
         box.addEventListener('change', () => {
-          if (box.checked) checkedIds.add(item.record.id);
-          else checkedIds.delete(item.record.id);
-          paintCartList();
+          if (box.checked) checkedIds.add(id);
+          else checkedIds.delete(id);
+          row.classList.toggle('is-checked', box.checked);
+          numInput.disabled = !box.checked;
+          updateSummary();
         });
-        row.append(
-          box,
-          node('span', 'mix-cart-name', item.title),
-          node('span', 'mix-cart-meta', checked ? `抽 ${willPick} / ${item.total} 题` : `共 ${item.total} 题`)
+
+        numInput.addEventListener('input', () => {
+          const raw = Math.floor(Number(numInput.value));
+          if (!Number.isFinite(raw) || raw < 0) {
+            countsById.set(id, 0);
+          } else {
+            const clamped = Math.min(item.total, raw);
+            countsById.set(id, clamped);
+            if (raw > item.total) numInput.value = String(clamped);
+          }
+          updateSummary();
+        });
+
+        numInput.addEventListener('blur', () => {
+          const val = Math.max(1, Math.min(item.total, Math.floor(Number(numInput.value) || 1)));
+          countsById.set(id, val);
+          numInput.value = String(val);
+          updateSummary();
+        });
+
+        countBox.append(
+          node('span', 'mix-cart-meta', '抽'),
+          numInput,
+          node('span', 'mix-cart-meta', `/ ${item.total} 题`)
         );
+
+        row.append(left, countBox);
         cartChecks.append(row);
       }
 
-      summaryText.textContent = pickedCarts > 0
-        ? `将从 ${pickedCarts} 张卡带中共随机抽取 ${totalPicked} 题`
-        : '请至少勾选 1 张卡带';
-      startBtn.disabled = totalPicked === 0;
+      updateSummary();
     }
 
     subjSelect.addEventListener('change', () => {
       selectedSubject = subjSelect.value;
       checkedIds = new Set((groups.get(selectedSubject) || []).map((c) => c.record.id));
+      seedCountsForSubject(perCart);
       paintCartList();
     });
 
@@ -955,10 +1021,12 @@ export function shelfView(el) {
 
     startBtn.addEventListener('click', async () => {
       const items = (groups.get(selectedSubject) || []).filter((c) => checkedIds.has(c.record.id));
+      const perCartCounts = Object.fromEntries(countsById);
       const built = buildRandomMixCart({
         subject: selectedSubject,
         records: items.map((c) => c.record),
         perCart,
+        perCartCounts,
         shuffleOrder: true,
       });
       if (!built) {

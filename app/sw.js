@@ -10,7 +10,7 @@
 // install 时 skipWaiting；activate 清旧 cache + clients.claim。
 // ============================================================================
 
-const CACHE = 'overload-v17';
+const CACHE = 'overload-v18';
 
 // 相对 SW 自身位置（/app/sw.js）解析，作用域就是 /app/
 const PRECACHE = [

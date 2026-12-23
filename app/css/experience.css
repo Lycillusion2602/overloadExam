@@ -1012,16 +1012,50 @@ body.wrong-mode .main {
 }
 
 .mix-cart-item {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   padding: 7px 10px;
   border: 1.5px solid transparent;
   border-radius: 6px;
   background: var(--surface);
   font-size: 13px;
+}
+
+.mix-cart-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
   cursor: pointer;
+}
+
+.mix-cart-count-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.mix-cart-input {
+  width: 54px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1.5px solid var(--border-ink);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mix-cart-input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .mix-cart-item.is-checked {
